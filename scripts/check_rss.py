@@ -442,7 +442,8 @@ def main() -> int:
                 logger.error("DISCORD_WEBHOOK_URL が未設定です。Discord配信は完了していません")
                 exit_code = 1
             elif articles and not send_discord_notification(webhook_url, safe_articles):
-                exit_code = 1
+                # 通知はベストエフォート。永続的な記録は Issue 側にあるため、送信失敗はジョブの成否に影響させない。
+                logger.warning("Discord通知の送信に失敗しましたが、通知失敗はジョブの成否に影響しません")
         return exit_code
     except Exception as exc:
         # サードパーティの例外本文や traceback を Actions ログへ渡さない。
