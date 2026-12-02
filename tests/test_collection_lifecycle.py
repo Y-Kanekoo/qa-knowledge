@@ -387,7 +387,8 @@ def test_rss_workflow_uses_count_not_message_or_stderr(process_repo, rss_server,
     if not article_count:
         # 元のテキストメッセージは部分一致するが、新判定はfalse。
         assert "新着QA関連記事" in check_rss.format_text([])
-    assert "--days 365" in step["run"]
+    assert "--days 30" in step["run"]
+    assert "--allow-partial-feeds" in step["run"]
     assert "--days 3" in next(
         s["run"]
         for s in workflow("collect-articles.yml")["jobs"]["collect"]["steps"]

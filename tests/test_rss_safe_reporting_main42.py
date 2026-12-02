@@ -54,7 +54,7 @@ def run_main(monkeypatch, tmp_path, *options, config=CONFIG, output_format="mark
     return code, output_path.read_text() if output_path.exists() else ""
 
 
-def test_discord_http_error_keeps_issue_report_and_failure(monkeypatch, tmp_path, capsys):
+def test_discord_http_error_keeps_issue_report_without_failing_job(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(check_rss, "check_feeds", lambda *args, **kwargs: [ARTICLE])
     response = requests.Response()
     response.status_code = 503
@@ -64,7 +64,7 @@ def test_discord_http_error_keeps_issue_report_and_failure(monkeypatch, tmp_path
 
     code, github_output = run_main(monkeypatch, tmp_path, "--notify", "discord")
     out, err = capsys.readouterr()
-    assert code == 1
+    assert code == 0
     assert ARTICLE["url"] in out
     assert "article_count=1\nhas_new_articles=true\n" == github_output
     assert "HTTPError" in err and "HTTP 503" in err
@@ -186,7 +186,7 @@ def test_discord_http_status_object_cannot_expose_secret(monkeypatch, tmp_path, 
 
     code, github_output = run_main(monkeypatch, tmp_path, "--notify", "discord")
     out, err = capsys.readouterr()
-    assert code == 1
+    assert code == 0
     assert ARTICLE["url"] in out
     assert github_output == "article_count=1\nhas_new_articles=true\n"
     assert "HTTP unknown" in err
