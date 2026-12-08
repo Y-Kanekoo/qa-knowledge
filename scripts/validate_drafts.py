@@ -9,8 +9,9 @@ except ImportError:
     from validate_frontmatter import check_duplicate_urls, find_entry_files, validate_file
 
 
-def main() -> int:
-    root = Path(__file__).resolve().parent.parent
+def main(root: Path | None = None) -> int:
+    if root is None:
+        root = Path(__file__).resolve().parent.parent
     drafts = find_entry_files(root / "drafts")
     errors = {path: problems for path in drafts if (problems := validate_file(path, draft=True))}
     # 下書き同士と公開記事との重複も検出する。
