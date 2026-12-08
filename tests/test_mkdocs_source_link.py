@@ -107,6 +107,4 @@ def test_valid_source_url_is_escaped_in_raw_html():
 
     html = on_page_content("<p>本文</p>", page=page)
 
-    assert html.endswith(
-        '<p><a href="https://example.com/a?x=1&amp;copy=2&amp;q=O&#x27;Reilly">元記事を読む</a></p>'
-    )
+    assert html.endswith('<p><a href="https://example.com/a?x=1&amp;copy=2&amp;q=O&#x27;Reilly">元記事を読む</a></p>')
