@@ -61,7 +61,16 @@ def candidate_files(root: Path) -> list[Path]:
         result = subprocess.run(command, capture_output=True, check=True)
         names = [name for name in result.stdout.decode().split("\0") if name]
     except (OSError, subprocess.CalledProcessError):
-        ignored = {".git", ".venv", "node_modules", "__pycache__"}
+        ignored = {
+            ".git",
+            ".venv",
+            "node_modules",
+            "__pycache__",
+            ".pytest_cache",
+            ".ruff_cache",
+            ".site-docs",
+            "site",
+        }
         names = []
         for path in root.rglob("*"):
             relative = path.relative_to(root)
