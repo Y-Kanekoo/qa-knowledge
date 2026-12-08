@@ -39,6 +39,14 @@ HTTP_URL = "http://example.com:8080/article"
         {"url": "https://example.com%FF/article"},
         {"url": "https://exam\nple.com/article"},
         {"url": 'https://example.com/" onclick="alert(1)'},
+        {"url": "https://trusted@localhost/article"},
+        {"url": "https://user:pass@localhost/article"},
+        {"url": "https://example.com:0/article"},
+        {"url": "https://example.com%ef%bc%8fbad/article"},
+        {"url": "https://example.com'foo/article"},
+        {"url": "https://foo;bar/article"},
+        {"url": "https://ex\u202eample.com/article"},
+        {"url": "https://[invalid]/article"},
     ],
 )
 def test_invalid_source_url_keeps_article_html(metadata):
@@ -91,3 +99,14 @@ def test_strict_build_renders_source_links_only_for_valid_entries(tmp_path):
 
     home = (tmp_path / "site/index.html").read_text(encoding="utf-8")
     assert not BeautifulSoup(home, "html.parser").find("a", string=SOURCE_LINK_LABEL)
+
+
+def test_valid_source_url_is_escaped_in_raw_html():
+    page = Page(None, File("entries/example.md", ".", "site", True), MkDocsConfig())
+    page.meta = {"url": "https://example.com/a?x=1&copy=2&q=O'Reilly"}
+
+    html = on_page_content("<p>本文</p>", page=page)
+
+    assert html.endswith(
+        '<p><a href="https://example.com/a?x=1&amp;copy=2&amp;q=O&#x27;Reilly">元記事を読む</a></p>'
+    )
