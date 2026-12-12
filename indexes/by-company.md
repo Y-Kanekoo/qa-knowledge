@@ -165,6 +165,12 @@
 |---------|--------|--------|------|
 | [Eliminating Toil with Fully Automated Load Testing](../entries/linkedin-eliminating-toil-automated-load-testing.md) | performance-test, test-automation, reliability, observability | 2019-12-06 | テックブログ |
 
+## M3
+
+| タイトル | QA領域 | 公開日 | 種別 |
+|---------|--------|--------|------|
+| [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) | test-automation, test-strategy, ci-cd | 2026-12-11 | テックブログ |
+
 ## Mercari
 
 | タイトル | QA領域 | 公開日 | 種別 |

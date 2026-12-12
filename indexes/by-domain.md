@@ -25,6 +25,7 @@
 
 | タイトル | 会社 | 公開日 |
 |---------|------|--------|
+| [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) | M3 | 2026-12-11 |
 | [Cypress to Playwright Migration: A Step-by-Step Guide](../entries/testdino-cypress-to-playwright-migration.md) | TestDino | 2025-12-18 |
 | [PACT Contract Testing – Because Not Everything Needs Full Integration Tests](../entries/microsoft-pact-contract-testing.md) | Microsoft | 2025-06-19 |
 | [フロントエンドテストの正解って？FAANSにおけるテスト戦略の振り返りとこれから](../entries/zozo-faans-frontend-test-strategy.md) | ZOZO | 2025-01-21 |
@@ -216,6 +217,7 @@
 
 | タイトル | 会社 | 公開日 |
 |---------|------|--------|
+| [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) | M3 | 2026-12-11 |
 | [Database Migration Testing: Flyway and Liquibase Guide](../entries/yrkan-database-migration-testing.md) | Yuri Kan | 2026-03-18 |
 | [AI生成ユニットテスト運用の実践 — カバレッジ2倍の成果とレビュー設計のリアル](../entries/zozo-ai-generated-unit-test-practice.md) | ZOZO | 2026-03-04 |
 | [仕様書を起点にソフトウェアテストを自動化　24時間365日自律稼働し、テスト実行期間を最大80％短縮する「AIテストエージェント」の提供を開始](../entries/shift-ai-testing-agent.md) | SHIFT | 2026-02-05 |
@@ -284,6 +286,7 @@
 
 | タイトル | 会社 | 公開日 |
 |---------|------|--------|
+| [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) | M3 | 2026-12-11 |
 | [Database Migration Testing: Flyway and Liquibase Guide](../entries/yrkan-database-migration-testing.md) | Yuri Kan | 2026-03-18 |
 | [AI駆動QA基盤の紹介](../entries/freee-ai-driven-qa-infrastructure.md) | freee | 2025-12-22 |
 | [Google Cloud Introduces Chaos Engineering Framework and Recipes for Distributed Systems](../entries/google-cloud-chaos-engineering-framework.md) | Google | 2025-11-12 |
