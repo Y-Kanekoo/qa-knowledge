@@ -1,5 +1,5 @@
 # 監視対象RSSフィード定義
-# scripts/check_rss.py が日次で巡回し、Discord + GitHub Issueで通知する
+# scripts/check_rss.py で巡回する（collect-articles.yml は日次で drafts/ 収集、check-rss.yml は手動実行のみ。日次通知は qa-radar-personal / rss-to-discord へ集約）
 
 feeds:
   - name: Google Testing Blog
