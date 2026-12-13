@@ -197,6 +197,13 @@
 - [Testing for Reliability | Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) — Google
 - [FIT: Failure Injection Testing](../entries/netflix-fit-failure-injection-testing.md) — Netflix
 
+## ci-cd (4)
+
+- [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) — M3
+- [Testing Data Migrations](../entries/atlasgo-testing-data-migrations.md) — Ariga
+- [DeNAのエンジニアが信頼を寄せるSWETって一体何者!?](../entries/dena-what-is-swet.md) — DeNA
+- [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing & Engineering](../entries/line-test-automation-techniques-strategies.md) — LINE
+
 ## ci-optimization (4)
 
 - [Cypress to Playwright Migration: A Step-by-Step Guide](../entries/testdino-cypress-to-playwright-migration.md) — TestDino
@@ -271,12 +278,6 @@
 - [Introducing Ballast: An Adaptive Load Test Framework](../entries/uber-introducing-ballast-adaptive-load-test.md) — Uber
 - [Eliminating Toil with Fully Automated Load Testing](../entries/linkedin-eliminating-toil-automated-load-testing.md) — LinkedIn
 
-## ci-cd (3)
-
-- [Testing Data Migrations](../entries/atlasgo-testing-data-migrations.md) — Ariga
-- [DeNAのエンジニアが信頼を寄せるSWETって一体何者!?](../entries/dena-what-is-swet.md) — DeNA
-- [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing & Engineering](../entries/line-test-automation-techniques-strategies.md) — LINE
-
 ## developer-productivity (3)
 
 - [Announcing the 2024 DORA Report](../entries/google-cloud-announcing-the-2024-dora-report.md) — Google Cloud
@@ -337,6 +338,12 @@
 - [SETからPlatform QAへ：DevOps推進のための組織再編](../entries/cybozu-set-to-platform-qa.md) — Cybozu
 - [How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem](../entries/spotify-golden-paths-fragmentation.md) — Spotify
 
+## property-based-testing (3)
+
+- [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) — M3
+- [Getting Started With Property-Based Testing in Python With Hypothesis and Pytest](../entries/semaphore-property-based-testing-python-hypothesis.md) — Semaphore
+- [In Praise of Property-Based Testing](../entries/increment-property-based-testing.md) — Increment
+
 ## quality-engineering (3)
 
 - [Infrastructure and Quality department | The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) — GitLab
@@ -382,6 +389,11 @@
 
 - [Closing the Visual Testing Gap on Android with Screenshot Tests](../entries/mercari-closing-visual-testing-gap-android-screenshot.md) — Mercari
 - [Better Android Testing at Airbnb — Part 3: Interaction Testing](../entries/airbnb-better-android-testing-at-airbnb-part-3-interaction.md) — Airbnb
+
+## api-testing (2)
+
+- [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) — M3
+- [Shadow Testing Superpowers: Four Ways To Bulletproof APIs](../entries/signadot-shadow-testing-bulletproof-apis.md) — Signadot
 
 ## automated-rollback (2)
 
@@ -583,11 +595,6 @@
 - [Shadow Testing Superpowers: Four Ways To Bulletproof APIs](../entries/signadot-shadow-testing-bulletproof-apis.md) — Signadot
 - [Inside look: How GitLab's Test Platform team validates AI features](../entries/gitlab-test-platform-validates-ai-features.md) — GitLab
 
-## property-based-testing (2)
-
-- [Getting Started With Property-Based Testing in Python With Hypothesis and Pytest](../entries/semaphore-property-based-testing-python-hypothesis.md) — Semaphore
-- [In Praise of Property-Based Testing](../entries/increment-property-based-testing.md) — Increment
-
 ## qa-organization (2)
 
 - [DeNA 品質管理部門が挑むAI化戦略](../entries/dena-qa-ai-strategy.md) — DeNA
@@ -632,6 +639,11 @@
 
 - [Observability Survey 2024](../entries/grafana-labs-observability-survey-2024.md) — Grafana Labs
 - [Example Error Budget Policy | Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) — Google
+
+## specification (2)
+
+- [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) — M3
+- [テストケース作成を仕様詳細化の手段とする実験](../entries/cookpad-test-case-creation-as-spec-refinement.md) — Cookpad
 
 ## sre (2)
 
@@ -739,10 +751,6 @@
 ## api-test (1)
 
 - [freeeの自動テストの全体構成](../entries/freee-automated-test-structure.md) — freee
-
-## api-testing (1)
-
-- [Shadow Testing Superpowers: Four Ways To Bulletproof APIs](../entries/signadot-shadow-testing-bulletproof-apis.md) — Signadot
 
 ## appium (1)
 
@@ -1092,6 +1100,10 @@
 
 - [Database Migration Testing: Flyway and Liquibase Guide](../entries/yrkan-database-migration-testing.md) — Yuri Kan
 
+## formal-verification (1)
+
+- [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) — M3
+
 ## fragmentation (1)
 
 - [How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem](../entries/spotify-golden-paths-fragmentation.md) — Spotify
@@ -1243,6 +1255,10 @@
 ## latency (1)
 
 - [Timeouts, retries and backoff with jitter](../entries/amazon-timeouts-retries-backoff-with-jitter.md) — Amazon
+
+## lean4 (1)
+
+- [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) — M3
 
 ## liquibase (1)
 
@@ -1680,10 +1696,6 @@
 
 - [仕様検討段階でのQAの関わり方やチームでの品質保証について](../entries/freee-qa-involvement-in-spec-review.md) — freee
 
-## specification (1)
-
-- [テストケース作成を仕様詳細化の手段とする実験](../entries/cookpad-test-case-creation-as-spec-refinement.md) — Cookpad
-
 ## spinnaker (1)
 
 - [Automated Canary Analysis at Netflix with Kayenta](../entries/netflix-kayenta-automated-canary-analysis.md) — Netflix
@@ -1775,6 +1787,10 @@
 ## test-optimization (1)
 
 - [Predictive Test Selection: A More Efficient Way to Ensure Reliability of Code Changes](../entries/meta-predictive-test-selection.md) — Meta
+
+## test-oracle (1)
+
+- [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) — M3
 
 ## test-plan (1)
 

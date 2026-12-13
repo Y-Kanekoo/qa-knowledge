@@ -4,6 +4,7 @@
 
 | 追加日 | タイトル | 会社 | QA領域 |
 |--------|---------|------|--------|
+| 2026-12-12 | [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) | M3 | test-automation, test-strategy, ci-cd |
 | 2026-04-13 | [GTAC 2016: Evolution of Business and Engineering Productivity](../entries/gtac-2016-evolution-of-engineering-productivity.md) | Google | org-design, test-strategy |
 | 2026-04-13 | [GTAC 2016: How Flaky Tests in Continuous Integration - Current Practice at Google and Future Directions](../entries/gtac-2016-flaky-tests-at-google.md) | Google | test-automation, ci-cd |
 | 2026-04-13 | [GTAC 2016: Scale vs Value - Test Automation at the BBC](../entries/gtac-2016-scale-vs-value-test-automation-bbc.md) | BBC | test-automation, test-strategy |
