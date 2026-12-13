@@ -18,7 +18,7 @@
 - 会社別・QA領域別・タグ別・追加日順の自動生成インデックス
 - MkDocs Material による全文検索対応の静的サイト
 - GitHub Actions による CI/CD（バリデーション、インデックス自動更新、サイトデプロイ、リンク・RSS監視）
-- RSSフィード日次巡回による新着QA記事の自動検出（Discord通知 + GitHub Issue）
+- RSSフィード巡回による新着QA記事の検出（手動実行、Discord通知 + GitHub Issue）
 - Claude Code カスタムコマンド14種によるワークフロー自動化
 - [ドキュメントサイト](https://y-kanekoo.github.io/qa-knowledge/)（GitHub Pages）
 
@@ -49,11 +49,11 @@ mkdocs serve
 # http://127.0.0.1:8000 で確認
 ```
 
-## RSS監視（自動・日次）
+## RSS監視（手動実行）
 
-毎日 GitHub Actions が RSS フィードを巡回し、未収録のQA関連記事を検出する。
+日次の RSS 通知は `qa-radar-personal` / `rss-to-discord` へ集約したため、本リポジトリの `check-rss.yml` による定期実行スケジュールは廃止し、手動実行のみ残している。
 
-- **通知先**: Discord Webhook（リッチEmbed形式）+ GitHub Issue
+- **通知先**: Discord Webhook（リッチEmbed形式）+ GitHub Issue（手動実行時）
 - 監視対象: `feeds.yml` で定義（Google, Netflix, Spotify, Mercari, LY Corporation, Cybozu, DeNA 等20フィード）
 - QAキーワードでフィルタリング（汎用ブログからQA記事のみ抽出）
 - 手動実行: Actions タブ → 「新着QA記事チェック（日次）」→ Run workflow
@@ -96,7 +96,7 @@ qa-knowledge/
 | インデックス自動生成 | main への push（`entries/` 変更時） | by-company, by-domain 等のインデックスを再生成 |
 | ドキュメントサイトのデプロイ | main への push | MkDocs Material サイトを GitHub Pages にデプロイ |
 | リンク切れチェック（月次） | 月次スケジュール / 手動 | 全エントリのURLが有効か確認し、問題があれば Issue 作成 |
-| 新着QA記事チェック（日次） | 日次スケジュール / 手動 | RSS 巡回、未収録記事を Discord + Issue で通知 |
+| 新着QA記事チェック（日次） | 手動（日次スケジュール廃止） | RSS 巡回、未収録記事を Discord + Issue で通知（日次通知は `qa-radar-personal` / `rss-to-discord` へ集約） |
 
 ## スキーマ
 

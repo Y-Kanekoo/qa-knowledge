@@ -1,9 +1,9 @@
 name: 新着QA記事チェック（日次）
 
+# 日次 RSS 通知は qa-radar-personal / rss-to-discord へ集約したため、
+# 定期実行スケジュール（schedule）は廃止し手動実行のみ残しています。
 on:
-  schedule:
-    - cron: "0 0 * * *"  # 毎日 00:00 UTC（JST 09:00）
-  workflow_dispatch: {}   # 手動実行も可能
+  workflow_dispatch: {}  # 手動実行のみ
 
 jobs:
   check-rss:

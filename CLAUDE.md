@@ -26,7 +26,7 @@
 
 | ワークフロー | 頻度 | 内容 |
 |-------------|------|------|
-| check-rss.yml | 日次 | RSS巡回 → Discord通知 + Issue |
+| check-rss.yml | 手動（日次廃止） | RSS巡回 → Discord通知 + Issue（日次通知は `qa-radar-personal` / `rss-to-discord` へ集約） |
 | collect-articles.yml | 日次 | 直近3日分をdrafts/へ保存、実追加がある場合だけPR作成 |
 | ci.yml | push/PR | ruff + pytest |
 | validate.yml | entries変更時 | Frontmatter検証 |
