@@ -45,4 +45,4 @@ def on_page_content(html: str, *, page: Page, **kwargs: object) -> str:
     except ValueError:
         return html
 
-    return f'{html}\n<p><a href="{escape(source_url, quote=True)}">元記事を読む</a></p>'
+    return f'{html}\n<p><a href="{escape(source_url, quote=True)}" rel="noopener noreferrer">元記事を読む</a></p>'
