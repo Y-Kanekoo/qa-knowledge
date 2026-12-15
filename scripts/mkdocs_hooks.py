@@ -5,11 +5,15 @@ import subprocess
 import sys
 from html import escape
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import urlsplit
 
 from mkdocs.structure.pages import Page
 
-INVALID_URL_CHARACTERS = re.compile(r'[\s\x00-\x1f\x7f"<>\\^`{|}]|%(?![0-9A-Fa-f]{2})')
+INVALID_URL_CHARACTERS = re.compile(
+    r'[\s\x00-\x1f\x7f\x80-\x9f"<>\\^`{|}'
+    "\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069"
+    r"]|%(?![0-9A-Fa-f]{2})"
+)
 # ホスト名は ASCII の英数字・ハイフン・ドットだけを許す（IPv6 などの角括弧表記も対象外）。
 VALID_HOSTNAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*")
 
@@ -40,7 +44,7 @@ def on_page_content(html: str, *, page: Page, **kwargs: object) -> str:
         # 不正なポートは port を参照したときに検出される。0 も宛先として無効。
         if parsed_url.port == 0:
             return html
-        if not VALID_HOSTNAME.fullmatch(unquote(hostname, errors="strict")):
+        if not VALID_HOSTNAME.fullmatch(hostname):
             return html
     except ValueError:
         return html
