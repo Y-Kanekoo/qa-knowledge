@@ -1,5 +1,5 @@
 pyyaml==6.0.4
-mkdocs-material==9.7.6
+mkdocs-material==9.8.2
 requests==2.34.2
 certifi==2026.11.20
 beautifulsoup4==4.15.0
