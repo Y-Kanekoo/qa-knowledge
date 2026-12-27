@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -56,13 +57,22 @@ class OfflineRssFixtureServer:
 
     def __init__(self) -> None:
         self.url: str = ""
-        self.routes: dict[str, tuple[int, str, bytes]] = {}
+        self.routes: dict[str, tuple[int, str, bytes, dict[str, str]]] = {}
+        self.get_counts: dict[str, int] = {}
         self.webhook_requests: list[tuple[str, dict[str, Any]]] = []
         self.webhook_status: int = 204
         self.webhook_error_body: bytes = b""
 
-    def set_route(self, path: str, status: int, content_type: str, body: str) -> None:
-        self.routes[path] = (status, content_type, body.encode("utf-8"))
+    def set_route(
+        self,
+        path: str,
+        status: int,
+        content_type: str,
+        body: str,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> None:
+        self.routes[path] = (status, content_type, body.encode("utf-8"), dict(headers or {}))
 
 
 @pytest.fixture
@@ -72,9 +82,12 @@ def offline_server() -> Iterator[OfflineRssFixtureServer]:
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
             path = self.path.split("?", 1)[0]
-            status, content_type, body = fixture.routes.get(path, (404, "text/plain", b"not found"))
+            fixture.get_counts[path] = fixture.get_counts.get(path, 0) + 1
+            status, content_type, body, extra_headers = fixture.routes.get(path, (404, "text/plain", b"not found", {}))
             self.send_response(status)
             self.send_header("Content-Type", content_type)
+            for header_name, header_val in extra_headers.items():
+                self.send_header(header_name, header_val)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -478,3 +491,142 @@ def test_offline_cli_all_failed_blocks_external_network_and_fails_closed(
     )
     for secret in (SYNTHETIC_DISCORD_TOKEN, SYNTHETIC_SLACK_TAIL, SYNTHETIC_API_KEY):
         assert secret not in combined
+
+
+def test_offline_cli_retries_real_urlerror_and_does_not_retry_302_redirect_loop(
+    cli_workspace: tuple[Path, Path], offline_server: OfflineRssFixtureServer
+) -> None:
+    work, guard_dir = cli_workspace
+    offline_server.set_route(
+        "/feed-loop",
+        302,
+        "text/plain",
+        "redirect",
+        headers={"Location": "/feed-loop"},
+    )
+    # 閉じたローカルポートを割り当て、実 feedparser の URLError 経路を完全オフラインで踏む
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        closed_port = sock.getsockname()[1]
+
+    status_file = work / "status_retry.json"
+    state_file = work / "state_retry.json"
+    res = _run_cli(
+        work,
+        guard_dir,
+        {
+            "feeds": [
+                {"name": "Closed Port Feed", "url": f"http://127.0.0.1:{closed_port}/feed.xml", "company": "Closed"},
+                {"name": "Redirect Loop Feed", "url": f"{offline_server.url}/feed-loop", "company": "Loop"},
+            ],
+            "keywords": ["testing"],
+        },
+        "--feed-retries",
+        "2",
+        "--retry-backoff-seconds",
+        "0",
+        "--status-file",
+        str(status_file),
+        "--failure-state-file",
+        str(state_file),
+    )
+
+    assert res.returncode == 1
+    assert (status_file.stat().st_mode & 0o777) == 0o600
+    assert (state_file.stat().st_mode & 0o777) == 0o600
+
+    status = json.loads(status_file.read_text(encoding="utf-8"))
+    assert status["collection"] == "all_failed"
+    by_name = {item["name"]: item for item in status["feeds"]}
+
+    assert by_name["Closed Port Feed"]["reason"] == "fetch_exception"
+    assert by_name["Closed Port Feed"]["error_type"] == "URLError"
+    assert by_name["Closed Port Feed"]["attempts"] == 3
+
+    assert by_name["Redirect Loop Feed"]["reason"] == "http_error"
+    assert by_name["Redirect Loop Feed"]["http_status"] == 302
+    assert by_name["Redirect Loop Feed"]["attempts"] == 1
+    assert "フィード形式を確認できませんでした" not in res.stderr
+
+
+def test_offline_cli_rejects_symlinks_partial_corrupt_state_and_nonfinite_backoff(
+    cli_workspace: tuple[Path, Path], offline_server: OfflineRssFixtureServer
+) -> None:
+    work, guard_dir = cli_workspace
+    offline_server.set_route(
+        "/feed-ok",
+        200,
+        "application/rss+xml",
+        _rss_xml([("QA testing symlink safe", "https://example.invalid/symlink-safe")]),
+    )
+    offline_server.set_route("/feed-503", 503, "text/plain", "unavailable")
+    upper_url = "HTTPS://" + "alice:" + SYNTHETIC_URL_PASS + "@example.invalid/feed"
+    feeds_config = {
+        "feeds": [
+            {"name": "OK Feed", "url": f"{offline_server.url}/feed-ok", "company": "CompA"},
+            {"name": f"Fail Feed ({upper_url})", "url": f"{offline_server.url}/feed-503", "company": "CompB"},
+        ],
+        "keywords": ["testing"],
+    }
+
+    # 1. --retry-backoff-seconds inf / nan は即座に CLI エラー (exit 2)
+    for bad_val in ("inf", "nan"):
+        bad_res = _run_cli(
+            work,
+            guard_dir,
+            feeds_config,
+            "--feed-retries",
+            "1",
+            "--retry-backoff-seconds",
+            bad_val,
+        )
+        assert bad_res.returncode == 2
+
+    # 2. 壊れた symlink の --failure-state-file は fail-closed かつ独立記事配信を維持し、大文字スキーム認証も伏せ字化
+    broken_state_link = work / "broken_state.json"
+    broken_state_link.symlink_to(work / "nonexistent_target.json")
+    status_file = work / "status_symlink.json"
+    gh_out = work / "gh_out_symlink"
+    res_sym = _run_cli(
+        work,
+        guard_dir,
+        feeds_config,
+        "--format",
+        "markdown",
+        "--allow-partial-feeds",
+        "--github-output",
+        str(gh_out),
+        "--status-file",
+        str(status_file),
+        "--failure-state-file",
+        str(broken_state_link),
+    )
+    assert res_sym.returncode == 1
+    assert "https://example.invalid/symlink-safe" in res_sym.stdout
+    assert gh_out.read_text(encoding="utf-8") == "article_count=1\nhas_new_articles=true\n"
+    assert broken_state_link.is_symlink()
+    assert not (work / "nonexistent_target.json").exists()
+    assert (status_file.stat().st_mode & 0o777) == 0o600
+
+    status_data = json.loads(status_file.read_text(encoding="utf-8"))
+    assert status_data["failure_notification"]["decision"] == "suppressed_corrupt_state"
+    assert SYNTHETIC_URL_PASS not in res_sym.stdout + res_sym.stderr + status_file.read_text(encoding="utf-8")
+
+    # 3. --status-file に有効 symlink を渡した場合は書き込まず fail-closed (exit 1)
+    real_status_target = work / "real_status_target.json"
+    real_status_target.write_text('{"keep": true}\n', encoding="utf-8")
+    status_link = work / "status_link.json"
+    status_link.symlink_to(real_status_target)
+    res_status_sym = _run_cli(
+        work,
+        guard_dir,
+        {
+            "feeds": [{"name": "OK Feed", "url": f"{offline_server.url}/feed-ok", "company": "CompA"}],
+            "keywords": ["testing"],
+        },
+        "--status-file",
+        str(status_link),
+    )
+    assert res_status_sym.returncode == 1
+    assert real_status_target.read_text(encoding="utf-8") == '{"keep": true}\n'
+    assert status_link.is_symlink()

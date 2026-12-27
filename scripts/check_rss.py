@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math
 import os
 import re
 import sys
@@ -288,6 +289,8 @@ def check_feeds(
     # 日付フィルタの基準日
     cutoff_date = ((today or _now_utc()) - timedelta(days=days_limit)).date()
     seen_urls = set(existing_urls)
+    if not math.isfinite(retry_backoff_seconds) or retry_backoff_seconds < 0:
+        raise ValueError("retry_backoff_seconds は 0 以上の有限数値である必要があります")
     bounded_retries = max(0, min(int(max_retries), MAX_FEED_RETRIES))
     max_attempts = bounded_retries + 1
 
@@ -344,6 +347,8 @@ def check_feeds(
                 logger.warning("%s の取得に失敗しました: %s", name, error_type)
             elif reason == REASON_HTTP_ERROR and http_status is not None:
                 logger.warning("%s の取得に失敗しました: HTTP %d", name, http_status)
+            elif reason == REASON_HTTP_ERROR:
+                logger.warning("%s の取得に失敗しました: %s", name, error_type or REASON_HTTP_ERROR)
             else:
                 logger.warning("%s のフィード形式を確認できませんでした", name)
             if feed_outcomes is not None:
@@ -702,10 +707,10 @@ def main() -> int:
         return n
 
     def non_negative_float(value: str) -> float:
-        """非負浮動小数点数のバリデータ。"""
+        """非負の有限浮動小数点数のバリデータ。"""
         n = float(value)
-        if n < 0:
-            raise argparse.ArgumentTypeError(f"0以上の数値を指定してください: {value}")
+        if not math.isfinite(n) or n < 0:
+            raise argparse.ArgumentTypeError(f"0以上の有限な数値を指定してください: {value}")
         return n
 
     def bounded_retries(value: str) -> int:

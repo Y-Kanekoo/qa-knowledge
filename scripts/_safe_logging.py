@@ -54,7 +54,7 @@ _KNOWN_TOKENS = re.compile(
     r"|AIza[0-9A-Za-z_-]{35}"
     r")\b",
 )
-_URL_USERINFO = re.compile(r"(?P<scheme>https?://)[^/\s@<>\"'`]+@")
+_URL_USERINFO = re.compile(r"(?P<scheme>https?://)[^/\s@<>\"'`]+@", re.IGNORECASE)
 _SENSITIVE_QUERY_PARAM = re.compile(
     r"(?i)(?P<prefix>[?&](?:token|access_token|api_key|apikey|key|secret|auth|password|passwd|sig|signature)=)"
     r"[^&\s<>\"'`]+",

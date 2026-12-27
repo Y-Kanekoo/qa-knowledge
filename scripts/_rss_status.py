@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import tempfile
+import urllib.error
 from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -89,10 +91,37 @@ def classify_parsed_feed(parsed: object) -> tuple[str, str | None, int | None, s
     raw_entries = getattr(parsed, "entries", None)
     entries = raw_entries if isinstance(raw_entries, list) else []
     bozo = bool(getattr(parsed, "bozo", False))
+    bozo_exc = getattr(parsed, "bozo_exception", None)
 
     unrecognized_empty = not entries and isinstance(parsed, dict) and not version
     if version == "" or (bozo and not entries) or unrecognized_empty:
-        bozo_exc = getattr(parsed, "bozo_exception", None)
+        if isinstance(bozo_exc, urllib.error.HTTPError):
+            err_code = safe_http_status(getattr(bozo_exc, "code", None))
+            err_type = type(bozo_exc).__name__
+            if err_code is not None:
+                return (
+                    FEED_STATUS_FAILED,
+                    REASON_HTTP_ERROR,
+                    err_code,
+                    err_type,
+                    f"{REASON_HTTP_ERROR}: HTTP {err_code}",
+                )
+            return (
+                FEED_STATUS_FAILED,
+                REASON_HTTP_ERROR,
+                http_status,
+                err_type,
+                f"{REASON_HTTP_ERROR}: {err_type}",
+            )
+        if isinstance(bozo_exc, (urllib.error.URLError, OSError, http.client.HTTPException)):
+            err_type = type(bozo_exc).__name__
+            return (
+                FEED_STATUS_FAILED,
+                REASON_FETCH_EXCEPTION,
+                http_status,
+                err_type,
+                f"{REASON_FETCH_EXCEPTION}: {err_type}",
+            )
         err_type = type(bozo_exc).__name__ if isinstance(bozo_exc, BaseException) else None
         diagnostic = f"{REASON_INVALID_FEED}: {err_type}" if err_type else REASON_INVALID_FEED
         return (FEED_STATUS_FAILED, REASON_INVALID_FEED, http_status, err_type, diagnostic)
@@ -196,28 +225,76 @@ def empty_failure_state() -> dict[str, Any]:
     }
 
 
+def _is_non_negative_int(value: object) -> bool:
+    """bool を除外し、0 以上の標準 int であるか判定する。"""
+    return type(value) is int and value >= 0
+
+
+def _is_valid_iso_timestamp(value: object) -> bool:
+    """ISO-8601 日時文字列として解釈可能かを判定する。"""
+    return isinstance(value, str) and parse_utc_iso(value) is not None
+
+
 def load_failure_state(path: Path | None) -> tuple[dict[str, Any] | None, str | None]:
-    """障害通知ステートを読み込む。破損時は None とエラー種別を返す。"""
-    if path is None or not path.exists():
+    """障害通知ステートを読み込む。シンボリックリンクや破損時は None とエラー種別を返す。"""
+    if path is None:
         return empty_failure_state(), None
+    if path.is_symlink():
+        return None, "invalid_failure_state"
+
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(path, flags)
+    except FileNotFoundError:
+        return empty_failure_state(), None
+    except OSError:
+        return None, "invalid_failure_state"
 
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        with os.fdopen(fd, "r", encoding="utf-8") as handle:
+            raw = json.load(handle)
     except (OSError, json.JSONDecodeError, UnicodeDecodeError):
         return None, "invalid_failure_state"
 
     if not isinstance(raw, dict):
         return None, "invalid_failure_state"
 
+    schema_version = raw.get("schema_version")
+    if type(schema_version) is not int or schema_version != FAILURE_STATE_SCHEMA_VERSION:
+        return None, "invalid_failure_state"
+
+    last_recovered_at = raw.get("last_recovered_at")
+    if last_recovered_at is not None and not _is_valid_iso_timestamp(last_recovered_at):
+        return None, "invalid_failure_state"
+
     active = raw.get("active_failure")
     if active is not None:
-        if not isinstance(active, dict) or not isinstance(active.get("fingerprint"), str) or not active["fingerprint"]:
+        if not isinstance(active, dict):
+            return None, "invalid_failure_state"
+        fingerprint = active.get("fingerprint")
+        if not isinstance(fingerprint, str) or not fingerprint:
+            return None, "invalid_failure_state"
+        if not _is_non_negative_int(active.get("consecutive_occurrences")):
+            return None, "invalid_failure_state"
+        if not _is_non_negative_int(active.get("notification_count")):
+            return None, "invalid_failure_state"
+        last_notified_at = active.get("last_notified_at")
+        if last_notified_at is not None and not _is_valid_iso_timestamp(last_notified_at):
+            return None, "invalid_failure_state"
+        if not _is_valid_iso_timestamp(active.get("first_seen_at")):
+            return None, "invalid_failure_state"
+        if not _is_valid_iso_timestamp(active.get("last_seen_at")):
+            return None, "invalid_failure_state"
+        failed_feeds = active.get("failed_feeds")
+        if failed_feeds is not None and (
+            not isinstance(failed_feeds, list) or not all(isinstance(name, str) for name in failed_feeds)
+        ):
             return None, "invalid_failure_state"
 
     return {
         "schema_version": FAILURE_STATE_SCHEMA_VERSION,
         "active_failure": active,
-        "last_recovered_at": raw.get("last_recovered_at") if isinstance(raw.get("last_recovered_at"), str) else None,
+        "last_recovered_at": last_recovered_at,
     }, None
 
 
@@ -379,7 +456,9 @@ def atomic_write_json(
     webhook_url: str = "",
     extra_secrets: Iterable[str] = (),
 ) -> None:
-    """JSON ファイルをサニタイズしたうえで同一ディレクトリ経由で原子的に書き込む。"""
+    """JSON ファイルをサニタイズし、シンボリックリンクを拒否しつつ 0o600 で原子的に書き込む。"""
+    if path.is_symlink():
+        raise OSError("refusing to write symlink target")
     safe_payload = redact_data(payload, webhook_url, extra_secrets=extra_secrets)
     serialized = json.dumps(safe_payload, ensure_ascii=False, indent=2) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -394,9 +473,12 @@ def atomic_write_json(
             delete=False,
         ) as handle:
             tmp_path = Path(handle.name)
+            os.chmod(tmp_path, 0o600)
             handle.write(serialized)
             handle.flush()
             os.fsync(handle.fileno())
+        if path.is_symlink():
+            raise OSError("refusing to write symlink target")
         os.replace(tmp_path, path)
     except Exception:
         if tmp_path is not None:

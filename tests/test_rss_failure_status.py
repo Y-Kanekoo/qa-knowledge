@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import logging
+import urllib.error
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -1008,3 +1010,335 @@ class TestRssCollectionIntegration:
         status = json.loads(status_path.read_text(encoding="utf-8"))
         assert status["failure_notification"]["decision"] == "suppressed_corrupt_state"
         assert status["failure_notification"]["status"] == "suppressed"
+
+
+# ==========================================================
+# 4. PR #429 QA 監査指摘の回帰テスト（P1-1〜P1-3, P2-1〜P2-3）
+# ==========================================================
+
+
+class TestAuditRegressions:
+    """PR #429 独立 QA 監査の指摘 6 件に対する回帰テスト。"""
+
+    def test_feedparser内部捕捉のURLErrorとHTTPExceptionはfetch_exceptionとしてリトライされる(
+        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ):
+        url_err = feedparser.FeedParserDict(
+            bozo=True,
+            bozo_exception=urllib.error.URLError("connection refused"),
+            entries=[],
+        )
+        remote_disc = feedparser.FeedParserDict(
+            bozo=True,
+            bozo_exception=http.client.RemoteDisconnected("closed"),
+            entries=[],
+        )
+        status_u, reason_u, http_u, err_u, diag_u = classify_parsed_feed(url_err)
+        assert status_u == FEED_STATUS_FAILED
+        assert reason_u == REASON_FETCH_EXCEPTION
+        assert http_u is None
+        assert err_u == "URLError"
+        assert diag_u == "fetch_exception: URLError"
+
+        status_h, reason_h, _, err_h, _ = classify_parsed_feed(remote_disc)
+        assert status_h == FEED_STATUS_FAILED
+        assert reason_h == REASON_FETCH_EXCEPTION
+        assert err_h == "RemoteDisconnected"
+
+        config = {
+            "feeds": [{"name": "Flaky Feed", "url": "https://example.invalid/flaky", "company": "Comp"}],
+            "keywords": ["testing"],
+        }
+        sleeps: list[float] = []
+        monkeypatch.setattr(
+            check_rss.feedparser,
+            "parse",
+            Mock(
+                side_effect=[
+                    url_err,
+                    remote_disc,
+                    _parsed_succeeded([_rss_entry("QA testing recovered", "https://example.invalid/recovered")]),
+                ]
+            ),
+        )
+        feed_results: list[dict] = []
+        with caplog.at_level(logging.INFO):
+            articles = check_rss.check_feeds(
+                config,
+                set(),
+                days_limit=30,
+                today=BASE_TIME,
+                feed_results=feed_results,
+                max_retries=2,
+                retry_backoff_seconds=0.5,
+                sleep_fn=sleeps.append,
+            )
+
+        assert len(articles) == 1
+        assert sleeps == [0.5, 1.0]
+        assert feed_results[0]["status"] == FEED_STATUS_SUCCEEDED
+        assert feed_results[0]["attempts"] == 3
+        assert "フィード形式を確認できませんでした" not in caplog.text
+
+    def test_feedparser内部捕捉の302リダイレクトループはhttp_errorかつ非リトライになる(
+        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ):
+        redirect_err = feedparser.FeedParserDict(
+            bozo=True,
+            bozo_exception=urllib.error.HTTPError(
+                "https://example.invalid/loop", 302, "Infinite loop", hdrs={}, fp=None
+            ),
+            entries=[],
+        )
+        status, reason, http_status, err_type, diag = classify_parsed_feed(redirect_err)
+        assert status == FEED_STATUS_FAILED
+        assert reason == REASON_HTTP_ERROR
+        assert http_status == 302
+        assert err_type == "HTTPError"
+        assert diag == "http_error: HTTP 302"
+
+        config = {
+            "feeds": [{"name": "Loop Feed", "url": "https://example.invalid/loop", "company": "Comp"}],
+            "keywords": ["testing"],
+        }
+        monkeypatch.setattr(check_rss.feedparser, "parse", Mock(return_value=redirect_err))
+        feed_results: list[dict] = []
+        with caplog.at_level(logging.WARNING):
+            check_rss.check_feeds(
+                config,
+                set(),
+                days_limit=30,
+                today=BASE_TIME,
+                feed_results=feed_results,
+                max_retries=3,
+            )
+
+        assert feed_results[0]["status"] == FEED_STATUS_FAILED
+        assert feed_results[0]["reason"] == REASON_HTTP_ERROR
+        assert feed_results[0]["http_status"] == 302
+        assert feed_results[0]["attempts"] == 1
+        assert "HTTP 302" in caplog.text
+        assert "フィード形式を確認できませんでした" not in caplog.text
+
+    @pytest.mark.parametrize(
+        "corrupt_payload",
+        [
+            {},
+            {"schema_version": 999, "active_failure": None, "last_recovered_at": None},
+            {"schema_version": "1", "active_failure": None, "last_recovered_at": None},
+            {"schema_version": True, "active_failure": None, "last_recovered_at": None},
+            {"schema_version": 1, "active_failure": None, "last_recovered_at": "NOT-A-DATE"},
+            {
+                "schema_version": 1,
+                "active_failure": {
+                    "fingerprint": "fp-1",
+                    "first_seen_at": "2026-12-27T08:00:00Z",
+                    "last_seen_at": "2026-12-27T08:00:00Z",
+                    "last_notified_at": "2026-12-27T08:00:00Z",
+                    "consecutive_occurrences": "bad",
+                    "notification_count": 1,
+                },
+                "last_recovered_at": None,
+            },
+            {
+                "schema_version": 1,
+                "active_failure": {
+                    "fingerprint": "fp-1",
+                    "first_seen_at": "2026-12-27T08:00:00Z",
+                    "last_seen_at": "2026-12-27T08:00:00Z",
+                    "last_notified_at": "2026-12-27T08:00:00Z",
+                    "consecutive_occurrences": 1,
+                    "notification_count": -1,
+                },
+                "last_recovered_at": None,
+            },
+            {
+                "schema_version": 1,
+                "active_failure": {
+                    "fingerprint": "fp-1",
+                    "first_seen_at": "2026-12-27T08:00:00Z",
+                    "last_seen_at": "2026-12-27T08:00:00Z",
+                    "last_notified_at": "2026-12-27T08:00:00Z",
+                    "consecutive_occurrences": True,
+                    "notification_count": 1,
+                },
+                "last_recovered_at": None,
+            },
+            {
+                "schema_version": 1,
+                "active_failure": {
+                    "fingerprint": "fp-1",
+                    "first_seen_at": "2026-12-27T08:00:00Z",
+                    "last_seen_at": "2026-12-27T08:00:00Z",
+                    "last_notified_at": "NOT-A-DATE",
+                    "consecutive_occurrences": 1,
+                    "notification_count": 1,
+                },
+                "last_recovered_at": None,
+            },
+            {
+                "schema_version": 1,
+                "active_failure": {
+                    "fingerprint": "fp-1",
+                    "first_seen_at": "NOT-A-DATE",
+                    "last_seen_at": "2026-12-27T08:00:00Z",
+                    "last_notified_at": None,
+                    "consecutive_occurrences": 1,
+                    "notification_count": 0,
+                },
+                "last_recovered_at": None,
+            },
+        ],
+    )
+    def test_部分破損ステートはすべてinvalid_failure_stateとして拒否される(self, tmp_path: Path, corrupt_payload: dict):
+        state_path = tmp_path / "partial_corrupt.json"
+        state_path.write_text(json.dumps(corrupt_payload), encoding="utf-8")
+        loaded, err = load_failure_state(state_path)
+        assert loaded is None
+        assert err == "invalid_failure_state"
+
+    def test_部分破損ステート時でも一部失敗の成功記事独立配信を巻き込まずクールダウン回避もしない(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ):
+        config = {
+            "feeds": [
+                {"name": "Ok Feed", "url": "https://example.invalid/ok", "company": "CompA"},
+                {"name": "Fail Feed", "url": "https://example.invalid/fail", "company": "CompB"},
+            ],
+            "keywords": ["testing"],
+        }
+        # 同じフィンガープリントを持つ部分破損ステート（notification_count が文字列・last_notified_at が不正）
+        fp = compute_failure_fingerprint(
+            COLLECTION_PARTIAL_FAILURE,
+            [
+                {
+                    "name": "Fail Feed",
+                    "url": "https://example.invalid/fail",
+                    "status": FEED_STATUS_FAILED,
+                    "reason": REASON_HTTP_ERROR,
+                    "http_status": 503,
+                    "error_type": None,
+                }
+            ],
+        )
+        state_path = tmp_path / "corrupt_fields_state.json"
+        corrupt_text = json.dumps(
+            {
+                "schema_version": 1,
+                "active_failure": {
+                    "fingerprint": fp,
+                    "collection": COLLECTION_PARTIAL_FAILURE,
+                    "first_seen_at": "2026-12-27T08:00:00Z",
+                    "last_seen_at": "2026-12-27T08:00:00Z",
+                    "last_notified_at": "NOT-A-DATE",
+                    "consecutive_occurrences": "bad",
+                    "notification_count": [],
+                },
+                "last_recovered_at": None,
+            }
+        )
+        state_path.write_text(corrupt_text, encoding="utf-8")
+        status_path = tmp_path / "status.json"
+
+        monkeypatch.setattr(
+            check_rss.feedparser,
+            "parse",
+            Mock(
+                side_effect=[
+                    _parsed_succeeded([_rss_entry("Testing Survives Corrupt State", "https://example.invalid/surv")]),
+                    _parsed_http_error(503),
+                ]
+            ),
+        )
+        ok_resp = Mock()
+        ok_resp.raise_for_status.return_value = None
+        post = Mock(return_value=ok_resp)
+        monkeypatch.setattr(check_rss.requests, "post", post)
+
+        code, gh_out = _run_main(
+            monkeypatch,
+            tmp_path,
+            "--notify",
+            "discord",
+            "--allow-partial-feeds",
+            "--status-file",
+            str(status_path),
+            "--failure-state-file",
+            str(state_path),
+            config=config,
+        )
+        out, _ = capsys.readouterr()
+
+        # 破損ステートのため fail-closed (exit 1) だが、成功記事は stdout / github-output / Discord へ独立配信される
+        assert code == 1
+        assert "https://example.invalid/surv" in out
+        assert gh_out.read_text(encoding="utf-8") == "article_count=1\nhas_new_articles=true\n"
+        # 記事通知のみ 1 回呼ばれ、障害通知はクールダウン回避せず抑止される
+        assert post.call_count == 1
+        sent_payload = json.loads(post.call_args_list[0].kwargs["data"])
+        assert sent_payload["embeds"][0]["url"] == "https://example.invalid/surv"
+        assert state_path.read_text(encoding="utf-8") == corrupt_text
+
+        status = json.loads(status_path.read_text(encoding="utf-8"))
+        assert status["collection"] == COLLECTION_PARTIAL_FAILURE
+        assert status["delivery"] == "sent"
+        assert status["failure_notification"]["decision"] == "suppressed_corrupt_state"
+        assert status["failure_notification"]["status"] == "suppressed"
+
+    def test_有効および壊れたシンボリックリンクを拒否し原子書込は0o600権限を設定する(self, tmp_path: Path):
+        real_target = tmp_path / "target.json"
+        real_target.write_text('{"schema_version": 1, "active_failure": null, "last_recovered_at": null}', "utf-8")
+        valid_link = tmp_path / "valid_link.json"
+        valid_link.symlink_to(real_target)
+
+        broken_link = tmp_path / "broken_link.json"
+        broken_link.symlink_to(tmp_path / "does_not_exist.json")
+
+        for link in (valid_link, broken_link):
+            loaded, err = load_failure_state(link)
+            assert loaded is None
+            assert err == "invalid_failure_state"
+            with pytest.raises(OSError, match="symlink"):
+                atomic_write_json(link, {"schema_version": 1})
+
+        assert real_target.read_text(encoding="utf-8").startswith('{"schema_version": 1')
+        assert broken_link.is_symlink()
+
+        regular = tmp_path / "regular_state.json"
+        atomic_write_json(regular, {"schema_version": 1})
+        assert (regular.stat().st_mode & 0o777) == 0o600
+
+    @pytest.mark.parametrize("scheme", ["HTTPS://", "HTTP://", "HtTpS://"])
+    def test_大文字や混在スキームのBasic認証URLも伏せ字化される(self, scheme: str):
+        raw_url = scheme + "alice:" + FAKE_URL_PASS + "@example.invalid/rss"
+        sanitized = redact_credentials(raw_url)
+        assert FAKE_URL_PASS not in sanitized
+        assert "alice" not in sanitized
+        assert sanitized == scheme + "REDACTED" + "@example.invalid/rss"
+
+    @pytest.mark.parametrize("bad_backoff", ["inf", "-inf", "nan", "NaN"])
+    def test_retry_backoff_secondsの非有限値はCLIとcheck_feedsの両方で拒否される(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, bad_backoff: str
+    ):
+        config = {
+            "feeds": [{"name": "Feed A", "url": "https://example.invalid/a", "company": "CompA"}],
+            "keywords": ["testing"],
+        }
+        with pytest.raises(SystemExit) as exc_info:
+            _run_main(
+                monkeypatch,
+                tmp_path,
+                "--feed-retries",
+                "1",
+                "--retry-backoff-seconds",
+                bad_backoff,
+                config=config,
+            )
+        assert exc_info.value.code == 2
+
+        with pytest.raises(ValueError, match="有限"):
+            check_rss.check_feeds(
+                config,
+                set(),
+                retry_backoff_seconds=float(bad_backoff),
+            )
