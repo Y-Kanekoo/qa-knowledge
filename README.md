@@ -58,6 +58,22 @@ mkdocs serve
 - QAキーワードでフィルタリング（汎用ブログからQA記事のみ抽出）
 - 手動実行: Actions タブ → 「新着QA記事チェック（日次）」→ Run workflow
 
+### 収集状態・障害検知と通知抑止ポリシー
+
+`scripts/check_rss.py` はフィード別の結果を `succeeded`（有効エントリあり）・`empty`（有効な空フィード）・`failed`（取得例外・HTTP エラー・不正形式）に区別し、全体の収集状態を以下の 4 状態（設定エラーや予期しない例外は `failed`）として判定する。
+
+| 収集状態 (`collection`) | 意味 | 終了コード | 記事通知 |
+|---|---|---|---|
+| `all_succeeded` | 失敗 0 件かつ 1 件以上のフィードが有効エントリを返却 | `0` | 実行 |
+| `all_empty` | 失敗 0 件かつ全フィードが有効な空フィード | `0` | 対象なし (`no_articles`) |
+| `partial_failure` | 一部フィードが失敗し、残りは `succeeded` または `empty` | `1`（`--allow-partial-feeds` 指定時は `0`） | 成功分を独立して継続 |
+| `all_failed` | 全フィードの取得に失敗 | 常に `1`（`--allow-partial-feeds` 指定時も fail-closed） | 実行しない (`not_attempted`) |
+
+- `--status-file <path>`: 収集状態・フィード別診断・配信結果・障害通知判定をサニタイズ済み JSON で原子的に保存する
+- `--failure-state-file <path>`: 同一障害の SHA-256 フィンガープリントと通知履歴を原子的に保存し、`--failure-cooldown-hours`（既定 24 時間）および `--max-failure-notifications` に従って重複通知を抑止する（復旧時は自動クリア、破損ステート時は上書きせず fail-closed）
+- `--feed-retries <0-3>` / `--retry-backoff-seconds`: 一時障害（取得例外および HTTP 408/429/5xx）のみフィード単位で限定リトライする（HTTP 404 等の恒久エラー・不正 XML は再試行しない）
+- 状態 JSON・エラー診断・通知ペイロードは Webhook URL・API トークン・認証ヘッダ・URL 認証情報を伏せ字化する
+
 ### フィードの追加
 
 `feeds.yml` に追記する:
