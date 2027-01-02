@@ -9,12 +9,12 @@ from pathlib import Path
 import frontmatter
 
 try:
-    from scripts._url import normalize_url
+    from scripts._url import is_safe_http_url, normalize_url
     from scripts.check_rss import load_existing_urls
     from scripts.scaffold import draft_path, format_output, save_draft
     from scripts.validate_frontmatter import validate_metadata
 except ImportError:
-    from _url import normalize_url
+    from _url import is_safe_http_url, normalize_url
     from check_rss import load_existing_urls
     from scaffold import draft_path, format_output, save_draft
     from validate_frontmatter import validate_metadata
@@ -22,6 +22,9 @@ except ImportError:
 
 def restore_pending_drafts(ref: str, root: Path) -> None:
     """収集ブランチの下書きだけを復元。mainの下書き・公開済みURLを優先する。"""
+    # ハイフンで始まる値は git のオプションとして解釈される。
+    if not ref or ref.startswith("-"):
+        raise ValueError("Git ref が不正です")
     files = (
         subprocess.check_output(
             ["git", "ls-tree", "-rz", "--name-only", ref, "--", "drafts/"],
@@ -58,9 +61,9 @@ def collect_articles(articles: list[dict], root: Path) -> list[Path]:
         for field in ("url", "title", "company", "published", "language"):
             if not isinstance(article.get(field), str):
                 raise ValueError(f"RSS記事の {field} は文字列である必要があります")
-        url = normalize_url(article["url"])
-        if not article["url"].startswith(("https://", "http://")) or not url.split("/", 3)[2]:
+        if not is_safe_http_url(article["url"]):
             raise ValueError("RSS記事のURLが不正です")
+        url = normalize_url(article["url"])
         if url in seen:
             continue
         content = format_output(article["title"], url, article["published"], article["language"], article["company"])

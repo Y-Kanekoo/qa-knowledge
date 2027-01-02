@@ -16,7 +16,8 @@ import re
 import sys
 import time
 from collections.abc import Callable, Iterable
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,8 @@ import requests
 import yaml
 
 try:
+    from scripts._http import build_safe_feed_handlers
+    from scripts._markdown import escape_issue_markdown_cell, safe_markdown_url, sanitize_plain_title
     from scripts._rss_status import (
         COLLECTION_ALL_EMPTY,
         COLLECTION_ALL_FAILED,
@@ -62,8 +65,10 @@ try:
         redact_credentials,
         redact_data,
     )
-    from scripts._url import normalize_url
+    from scripts._url import is_safe_http_url, normalize_url
 except ImportError:
+    from _http import build_safe_feed_handlers
+    from _markdown import escape_issue_markdown_cell, safe_markdown_url, sanitize_plain_title
     from _rss_status import (
         COLLECTION_ALL_EMPTY,
         COLLECTION_ALL_FAILED,
@@ -100,7 +105,7 @@ except ImportError:
         redact_credentials,
         redact_data,
     )
-    from _url import normalize_url
+    from _url import is_safe_http_url, normalize_url
 
 # モジュールレベルのロガー
 logger = logging.getLogger(__name__)
@@ -112,6 +117,12 @@ ENTRIES_DIR = PROJECT_ROOT / "entries"
 DRAFTS_DIR = PROJECT_ROOT / "drafts"
 
 _SENSITIVE_ENV_VARS = ("DISCORD_WEBHOOK_URL", "SLACK_WEBHOOK_URL", "GITHUB_TOKEN", "GH_TOKEN")
+
+UNKNOWN_TITLE = "（タイトル不明）"
+
+# Discord Embed の上限（超えると通知全体が HTTP 400 で拒否される）
+DISCORD_TITLE_LIMIT = 256
+DISCORD_FIELD_LIMIT = 1024
 
 __all__ = [
     "COLLECTION_ALL_EMPTY",
@@ -176,18 +187,31 @@ def validate_feeds_config(config: dict) -> list[str]:
         errors.append("feeds: フィードが定義されていません")
         return errors
     for i, feed in enumerate(feeds):
+        if not isinstance(feed, dict):
+            errors.append(f"feeds[{i}]: マッピング形式で定義してください")
+            continue
         for key in ("name", "url", "company"):
-            if not feed.get(key):
+            value = feed.get(key)
+            if value is None or value == "":
                 errors.append(f"feeds[{i}]: '{key}' が未設定です")
-        url = feed.get("url", "")
-        if url and not url.startswith("http"):
-            errors.append(f"feeds[{i}]: url が不正です: {url}")
+            elif not isinstance(value, str) or not value.strip():
+                errors.append(f"feeds[{i}]: '{key}' は空でない文字列で指定してください")
+        url = feed.get("url")
+        # 認証情報を含み得るため、URLの値はエラーに含めない。
+        if isinstance(url, str) and url.strip() and not is_safe_http_url(url, allow_userinfo=True):
+            errors.append(f"feeds[{i}]: url が不正です（有効な HTTP(S) URL を指定してください）")
         lang = feed.get("language", "en")
         if lang not in ("en", "ja"):
             errors.append(f"feeds[{i}]: language は 'en' または 'ja' を指定: {lang}")
+        if not isinstance(feed.get("skip_keyword_filter", False), bool):
+            errors.append(f"feeds[{i}]: skip_keyword_filter は真偽値で指定してください")
     keywords = config.get("keywords")
     if not isinstance(keywords, list) or not keywords:
         errors.append("keywords: キーワードが定義されていません")
+    else:
+        for i, keyword in enumerate(keywords):
+            if not isinstance(keyword, str) or not keyword.strip():
+                errors.append(f"keywords[{i}]: 空でない文字列で指定してください")
     return errors
 
 
@@ -202,7 +226,7 @@ def load_existing_urls(directories: tuple[Path, ...] | None = None) -> set[str]:
         try:
             post = frontmatter.load(md_file)
             url = post.metadata.get("url", "")
-            if url:
+            if isinstance(url, str) and url:
                 urls.add(normalize_url(url))
         except (yaml.YAMLError, OSError) as e:
             logger.warning("%s の読み込みに失敗しました: %s", md_file.name, type(e).__name__)
@@ -229,43 +253,71 @@ def matches_keywords(text: str, keywords: list[str]) -> bool:
     return False
 
 
+def _to_utc_date(value: datetime) -> str:
+    """UTCの日付を返す。タイムゾーンのない日時は、実行環境の設定に頼らずUTCとみなす。"""
+    aware = value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+    return aware.date().isoformat()
+
+
+def _parse_date_text(text: str) -> str:
+    """ISO 8601 / RFC 2822 の日時、または文字列中の日付を YYYY-MM-DD にする。不正なら空文字。"""
+    try:
+        return _to_utc_date(datetime.fromisoformat(text))
+    except (ValueError, OverflowError):
+        pass
+    match = re.search(r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)", text, re.ASCII)
+    if match:
+        try:
+            return date.fromisoformat(match.group()).isoformat()
+        except ValueError:
+            return ""
+    try:
+        return _to_utc_date(parsedate_to_datetime(text))
+    except (TypeError, ValueError, IndexError, OverflowError):
+        return ""
+
+
 def parse_published_date(entry: dict) -> str:
-    """フィードエントリから公開日をYYYY-MM-DD形式で取得する。"""
+    """フィードエントリから公開日をYYYY-MM-DD形式（UTC）で取得する。"""
     # published_parsed が最も一般的
     for date_field in ("published_parsed", "updated_parsed"):
         parsed = entry.get(date_field)
         if parsed:
             try:
-                dt = datetime(*parsed[:6], tzinfo=UTC)
-                return dt.strftime("%Y-%m-%d")
+                return _to_utc_date(datetime(*parsed[:6], tzinfo=UTC))
             except (TypeError, ValueError):
                 continue
 
-    # 文字列から日付部分を抽出
     for date_field in ("published", "updated"):
-        date_str = entry.get(date_field, "")
-        if date_str:
-            match = re.search(r"(\d{4}-\d{2}-\d{2})", date_str)
-            if match:
-                return match.group(1)
+        date_str = entry.get(date_field)
+        if isinstance(date_str, str) and (published := _parse_date_text(date_str.strip())):
+            return published
 
     return ""
 
 
 def get_entry_text(entry: dict) -> str:
     """フィードエントリからフィルタリング対象のテキストを取得する。"""
-    parts = []
-    parts.append(entry.get("title", ""))
-    # summary / description / content
-    parts.append(entry.get("summary", ""))
-    parts.append(entry.get("description", ""))
-    if "content" in entry:
-        for content in entry["content"]:
-            parts.append(content.get("value", ""))
-    # タグ / カテゴリ
-    for tag in entry.get("tags", []):
-        parts.append(tag.get("term", ""))
-    return " ".join(parts)
+    # title / summary / description / content / タグ・カテゴリ
+    parts = [entry.get("title"), entry.get("summary"), entry.get("description")]
+    parts.extend(content.get("value") for content in entry.get("content") or [])
+    parts.extend(tag.get("term") for tag in entry.get("tags") or [])
+    # 空の <category></category> は term=None になる
+    return " ".join(part for part in parts if isinstance(part, str))
+
+
+def _sanitize_rss_title(title: object) -> str:
+    """題名を YAML・1行表示で壊れない文字列にする。空なら代替の題名を返す。"""
+    return (sanitize_plain_title(title) if isinstance(title, str) else "") or UNKNOWN_TITLE
+
+
+def _is_storable_article_url(url: str) -> bool:
+    """collect_articles() が保存できるURLかを判定する。
+
+    保存されるのは秘匿化・正規化を済ませた値なので、その値でも有効なことを確かめる。
+    1件でも保存できない記事を渡すと、collect_articles() は全件を破棄する。
+    """
+    return is_safe_http_url(url) and is_safe_http_url(normalize_url(url), require_https=True)
 
 
 def check_feeds(
@@ -313,10 +365,16 @@ def check_feeds(
         diagnostic = "failed"
         attempts = 0
 
-        for attempt in range(1, max_attempts + 1):
+        # http(s) 以外の文字列を渡すと、feedparser はローカルファイルとして開く。
+        fetchable = is_safe_http_url(feed_url, allow_userinfo=True)
+        if not fetchable:
+            reason = REASON_CONFIG_ERROR
+            diagnostic = f"{REASON_CONFIG_ERROR}: URLが不正です"
+
+        for attempt in range(1, max_attempts + 1) if fetchable else ():
             attempts = attempt
             try:
-                parsed = feedparser.parse(feed_url)
+                parsed = feedparser.parse(feed_url, handlers=build_safe_feed_handlers())
             except Exception as e:
                 parsed = None
                 status = FEED_STATUS_FAILED
@@ -349,6 +407,8 @@ def check_feeds(
                 logger.warning("%s の取得に失敗しました: HTTP %d", name, http_status)
             elif reason == REASON_HTTP_ERROR:
                 logger.warning("%s の取得に失敗しました: %s", name, error_type or REASON_HTTP_ERROR)
+            elif reason == REASON_CONFIG_ERROR:
+                logger.warning("%s のURLが不正なため取得しませんでした", name)
             else:
                 logger.warning("%s のフィード形式を確認できませんでした", name)
             if feed_outcomes is not None:
@@ -377,45 +437,48 @@ def check_feeds(
         raw_entries = getattr(parsed, "entries", None)
         entries = raw_entries if isinstance(raw_entries, list) else []
         feed_new_count = 0
+        invalid_count = 0
         for entry in entries:
-            link = entry.get("link", "")
-            if not link:
-                continue
-
-            # 既存エントリとの重複チェック
-            if normalize_url(link) in seen_urls:
-                continue
-
-            # 日付フィルタ（古い記事の除外）
-            published = parse_published_date(entry)
-            if published and days_limit:
-                try:
-                    pub_date = datetime.strptime(published, "%Y-%m-%d").date()
-                    if pub_date < cutoff_date:
-                        continue
-                except ValueError:
-                    pass  # 日付形式不一致はフィルタをスキップ（記事は処理継続）
-
-            # QAキーワードフィルタリング（skip_keyword_filter の場合はスキップ）
-            if not skip_filter:
-                entry_text = get_entry_text(entry)
-                if not matches_keywords(entry_text, keywords):
+            # 1件の不正な記事で、同じフィードの残りや他のフィードの記事を失わないようにする。
+            try:
+                link = redact_credentials(entry.get("link") or "")
+                if not _is_storable_article_url(link):
+                    invalid_count += 1
                     continue
 
-            title = entry.get("title", "（タイトル不明）")
+                # 既存エントリとの重複チェック
+                normalized_link = normalize_url(link)
+                if normalized_link in seen_urls:
+                    continue
 
-            new_articles.append(
-                {
+                # 日付フィルタ（古い記事の除外）
+                published = parse_published_date(entry)
+                if published and days_limit and date.fromisoformat(published) < cutoff_date:
+                    continue
+
+                # QAキーワードフィルタリング（skip_keyword_filter の場合はスキップ）
+                if not skip_filter and not matches_keywords(get_entry_text(entry), keywords):
+                    continue
+
+                article = {
                     "blog": name,
                     "company": company,
-                    "title": title,
+                    "title": _sanitize_rss_title(entry.get("title")),
                     "url": link,
                     "published": published,
                     "language": language,
                 }
-            )
-            seen_urls.add(normalize_url(link))
+            except Exception as e:
+                logger.debug("%s の記事を処理できませんでした: %s", name, type(e).__name__)
+                invalid_count += 1
+                continue
+
+            new_articles.append(article)
+            seen_urls.add(normalized_link)
             feed_new_count += 1
+
+        if invalid_count:
+            logger.warning("%s の不正な記事を %d件 除外しました", name, invalid_count)
 
         if feed_results is not None:
             feed_results.append(
@@ -459,18 +522,20 @@ def send_discord_notification(webhook_url: str, articles: list[dict]) -> bool:
     for i in range(0, len(articles), batch_size):
         batch = articles[i : i + batch_size]
         embeds = []
-        for article in batch:
+        # 切り詰めで途切れた認証情報は検出できないため、先に秘匿化する。
+        for article in redact_data(batch, webhook_url):
             embed = {
-                "title": article["title"],
-                "url": article["url"],
+                "title": article["title"][:DISCORD_TITLE_LIMIT],
                 "color": 5814783,  # QA Knowledge テーマカラー（青紫）
                 "fields": [
-                    {"name": "企業", "value": article["company"], "inline": True},
-                    {"name": "フィード", "value": article["blog"], "inline": True},
+                    {"name": "企業", "value": article["company"][:DISCORD_FIELD_LIMIT], "inline": True},
+                    {"name": "フィード", "value": article["blog"][:DISCORD_FIELD_LIMIT], "inline": True},
                     {"name": "公開日", "value": article["published"] or "不明", "inline": True},
                 ],
                 "footer": {"text": "QA Knowledge RSS監視"},
             }
+            if is_safe_http_url(article["url"]):
+                embed["url"] = article["url"]
             embeds.append(embed)
 
         payload = redact_data(
@@ -572,8 +637,12 @@ def format_markdown(articles: list[dict]) -> str:
     ]
 
     for article in articles:
-        title_link = f"[{article['title']}]({article['url']})"
-        lines.append(f"| {article['blog']} | {title_link} | {article['published'] or '-'} |")
+        title = escape_issue_markdown_cell(article["title"])
+        if is_safe_http_url(article["url"]):
+            title = f"[{title}]({safe_markdown_url(article['url'])})"
+        blog = escape_issue_markdown_cell(article["blog"])
+        published = escape_issue_markdown_cell(article["published"] or "-")
+        lines.append(f"| {blog} | {title} | {published} |")
 
     return "\n".join(lines) + "\n"
 
@@ -945,6 +1014,11 @@ def main() -> int:
             }
             for article in articles
         ]
+        # 環境変数の秘密値を伏せた結果、保存できないURLになった記事を除く。
+        storable_articles = [article for article in safe_articles if _is_storable_article_url(article["url"])]
+        if len(storable_articles) < len(safe_articles):
+            logger.warning("不正な記事を %d件 除外しました", len(safe_articles) - len(storable_articles))
+        safe_articles = storable_articles
         article_count = len(safe_articles)
 
         if args.format == "json":

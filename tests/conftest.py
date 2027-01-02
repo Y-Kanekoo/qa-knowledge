@@ -1,5 +1,6 @@
 """テスト共通フィクスチャ。"""
 
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -10,6 +11,9 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+
+# ローカルの偽サーバーへの接続だけを許可する。本番の既定では、ループバックへの接続も拒否する。
+os.environ.setdefault("QA_KNOWLEDGE_ALLOW_LOOPBACK", "1")
 
 
 # --- 共通フィクスチャ ---
