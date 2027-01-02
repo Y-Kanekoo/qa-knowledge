@@ -98,6 +98,16 @@ def test_run_blocks_never_expand_expressions():
             assert "${{" not in script, (name, script)
 
 
+def test_actions_are_pinned_to_commit_sha():
+    """Dependabot の更新を妨げないよう、値ではなく「40桁のSHA + 版のコメント」の形を全箇所で確かめる。"""
+    for name, text in TEXTS.items():
+        written = re.findall(r"^[ -]*uses: (.+)$", text, flags=re.MULTILINE)
+        for reference in written:
+            assert re.fullmatch(r"[\w-]+/[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+", reference), (name, reference)
+        # 別の書き方をした uses が、上の検索から漏れていないことを確かめる。
+        assert [reference.split(" #")[0] for reference in written] == list(values_of(WORKFLOWS[name], "uses")), name
+
+
 def test_loopback_escape_hatch_is_never_enabled():
     """G7: 本番で設定すると、SSRF対策に穴が開く。"""
     for name, text in TEXTS.items():

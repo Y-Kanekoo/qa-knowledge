@@ -21,8 +21,8 @@ jobs:
       issues: write
     steps:
       # 「変更を自動コミット」の push で使うため、認証情報を残す。
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: 依存パッケージのインストール
@@ -32,7 +32,7 @@ jobs:
       - name: インデックスを生成
         run: python scripts/generate_index.py
       - name: 変更を自動コミット
-        uses: stefanzweifel/git-auto-commit-action@v7
+        uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
         with:
           commit_message: "[chore] インデックスを自動更新する"
           file_pattern: "index.md indexes/**"

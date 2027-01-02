@@ -15,10 +15,10 @@ jobs:
       contents: read
       issues: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: 依存パッケージのインストール
@@ -37,7 +37,7 @@ jobs:
           echo "exit_code=$status" >> "$GITHUB_OUTPUT"
       - name: 新着記事をIssueで通知
         if: steps.rss.outputs.has_new_articles == 'true'
-        uses: peter-evans/create-issue-from-file@v6
+        uses: peter-evans/create-issue-from-file@5e825b443e5030d175b69ded68a4ad8c08df6a8d # v6.1.1
         with:
           title: "[new-article] 新着QA関連記事が見つかりました"
           content-filepath: rss_result.txt
