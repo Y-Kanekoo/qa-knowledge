@@ -6,27 +6,33 @@ on:
     paths:
       - "entries/**/*.md"
 
+concurrency:
+  group: generate-index
+  cancel-in-progress: false
+
 jobs:
   generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
     permissions:
       contents: write
       issues: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      # 「変更を自動コミット」の push で使うため、認証情報を残す。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: 依存パッケージのインストール
-        run: pip install python-frontmatter pyyaml
+        run: pip install -r requirements.txt
       - name: 公開記事を検証
         run: python scripts/validate_frontmatter.py
       - name: インデックスを生成
         run: python scripts/generate_index.py
       - name: 変更を自動コミット
-        uses: stefanzweifel/git-auto-commit-action@v7
+        uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
         with:
           commit_message: "[chore] インデックスを自動更新する"
           file_pattern: "index.md indexes/**"
@@ -34,8 +40,14 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WORKFLOW_NAME: ${{ github.workflow }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          # ブランチ名には $(...) も使えるため、式は run に展開せず環境変数で受け取る。
+          body=$(printf 'ブランチ: %s\nコミット: %s\n実行: %s' "$REF_NAME" "$COMMIT_SHA" "$RUN_URL")
           gh issue create \
-            --title "[CI失敗] ${{ github.workflow }}" \
-            --body "ブランチ: ${{ github.ref_name }}\nコミット: ${{ github.sha }}\n実行: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --title "[CI失敗] $WORKFLOW_NAME" \
+            --body "$body" \
             --label "ci-failure"

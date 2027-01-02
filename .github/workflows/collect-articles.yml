@@ -12,14 +12,16 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
+    timeout-minutes: 20  # 20フィード × 最長30秒 = 10分に、準備と後続処理の時間を加えた上限
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
     permissions:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      # 「既存収集PRの下書きを保持」の git fetch で使うため、認証情報を残す。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: 依存パッケージのインストール
@@ -50,7 +52,7 @@ jobs:
 
       - name: 下書きPRを作成・更新
         if: steps.collect.outputs.has_changes == 'true' && steps.collect.outputs.added_count != '0'
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@ed93a59139395e0bda6bede05b747788823fdab4 # v8.1.7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "[feat] QA記事の下書きを保存する"
