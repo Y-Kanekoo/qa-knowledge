@@ -13,6 +13,11 @@ from pathlib import Path
 
 import frontmatter
 
+try:
+    from scripts._markdown import escape_markdown_cell, truncate_and_escape_markdown_cell
+except ImportError:
+    from _markdown import escape_markdown_cell, truncate_and_escape_markdown_cell
+
 logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -183,11 +188,13 @@ def main() -> None:
     print("|--------|------|---------|---------|")
     for r in results:
         indicator = "⚠" if r["score"] <= 4 else "✓"
-        print(f"| {indicator} {r['score']}/{r['max']} | {r['company']} | {r['title'][:40]} | {r['file']} |")
+        company = escape_markdown_cell(r["company"])
+        title = truncate_and_escape_markdown_cell(r["title"], 40)
+        print(f"| {indicator} {r['score']}/{r['max']} | {company} | {title} | {escape_markdown_cell(r['file'])} |")
 
         if args.detail:
             for d in r["details"]:
-                print(f"|  |  | {d} |  |")
+                print(f"|  |  | {escape_markdown_cell(d)} |  |")
 
     print()
     # スコア分布

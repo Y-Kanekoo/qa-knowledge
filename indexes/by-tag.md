@@ -50,7 +50,7 @@
 ## flaky-tests (8)
 
 - [Shifting E2E Testing Left at Uber](../entries/uber-shifting-e2e-testing-left.md) — Uber
-- [Flaky tests management and processes | The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) — GitLab
+- [Flaky tests management and processes \| The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) — GitLab
 - [The GitLab guide to modern software testing](../entries/gitlab-guide-to-modern-software-testing.md) — GitLab
 - [Better Android Testing at Airbnb — Part 3: Interaction Testing](../entries/airbnb-better-android-testing-at-airbnb-part-3-interaction.md) — Airbnb
 - [An inside look at software testing at GitLab](../entries/gitlab-inside-look-software-testing.md) — GitLab
@@ -74,7 +74,7 @@
 - [仕様書を起点にソフトウェアテストを自動化　24時間365日自律稼働し、テスト実行期間を最大80％短縮する「AIテストエージェント」の提供を開始](../entries/shift-ai-testing-agent.md) — SHIFT
 - [リレーブログ企画：サイボウズ QAエンジニアの取り組み紹介](../entries/cybozu-qa-engineer-relay-blog.md) — Cybozu
 - [JaSST'24 Tokyo レポート](../entries/jasst-jasst24-tokyo-report.md) — JaSST
-- [Software Engineer in Test Job Family | The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
+- [Software Engineer in Test Job Family \| The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
 - [SeleniumConf 2023: What Exactly Do You Do in Test Automation?](../entries/seleniumconf-2023-what-do-you-do-in-test-automation.md) — Ministry of Testing
 - [メルペイQAメンバーが明かした「全員品質」のリアルと本音｜merpay QA Tech Talk レポート](../entries/mercari-merpay-qa-tech-talk.md) — Mercari
 - [GTAC 2016: Scale vs Value - Test Automation at the BBC](../entries/gtac-2016-scale-vs-value-test-automation-bbc.md) — BBC
@@ -86,7 +86,7 @@
 - [ソフトウェアアーキテクチャに基づいた自動テスト戦略と実装ガイドライン](../entries/freee-testing-strategy-based-on-software-architecture.md) — freee
 - [Shift Left to Make Testing Fast and Reliable](../entries/microsoft-shift-left-make-testing-fast-reliable.md) — Microsoft
 - [freeeの自動テストの全体構成](../entries/freee-automated-test-structure.md) — freee
-- [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing & Engineering](../entries/line-test-automation-techniques-strategies.md) — LINE
+- [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing &amp; Engineering](../entries/line-test-automation-techniques-strategies.md) — LINE
 - [The Practical Test Pyramid](../entries/thoughtworks-practical-test-pyramid.md) — ThoughtWorks
 - [Testing Strategies in a Microservice Architecture](../entries/thoughtworks-testing-strategies-microservice-architecture.md) — ThoughtWorks
 - [Test Sizes](../entries/google-test-sizes.md) — Google
@@ -149,7 +149,7 @@
 
 ## selenium (6)
 
-- [Software Engineer in Test Job Family | The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
+- [Software Engineer in Test Job Family \| The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
 - [SeleniumConf 2023: Managing the Test Data Nightmare](../entries/seleniumconf-2023-managing-test-data-nightmare.md) — Automation Panda
 - [SeleniumConf 2023: What Exactly Do You Do in Test Automation?](../entries/seleniumconf-2023-what-do-you-do-in-test-automation.md) — Ministry of Testing
 - [SeleniumConf 2023: Selenium - State of the Union](../entries/seleniumconf-2023-selenium-state-of-the-union.md) — Selenium
@@ -194,7 +194,7 @@
 - [Shadow Testing Superpowers: Four Ways To Bulletproof APIs](../entries/signadot-shadow-testing-bulletproof-apis.md) — Signadot
 - [Shadow Testing - Engineering Fundamentals Playbook](../entries/microsoft-shadow-testing-playbook.md) — Microsoft
 - [Chaos Monkey - Resiliency Tool That Helps Applications Tolerate Random Instance Failures](../entries/netflix-chaosmonkey.md) — Netflix
-- [Testing for Reliability | Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) — Google
+- [Testing for Reliability \| Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) — Google
 - [FIT: Failure Injection Testing](../entries/netflix-fit-failure-injection-testing.md) — Netflix
 
 ## ci-cd (4)
@@ -202,7 +202,7 @@
 - [LeanでAPIを検証する仕組み](../entries/m3-lean-api-verification.md) — M3
 - [Testing Data Migrations](../entries/atlasgo-testing-data-migrations.md) — Ariga
 - [DeNAのエンジニアが信頼を寄せるSWETって一体何者!?](../entries/dena-what-is-swet.md) — DeNA
-- [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing & Engineering](../entries/line-test-automation-techniques-strategies.md) — LINE
+- [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing &amp; Engineering](../entries/line-test-automation-techniques-strategies.md) — LINE
 
 ## ci-optimization (4)
 
@@ -221,7 +221,7 @@
 ## developer-experience (4)
 
 - [Automated Accessibility Testing at Slack](../entries/slack-automated-accessibility-testing.md) — Slack
-- [Infrastructure and Quality department | The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) — GitLab
+- [Infrastructure and Quality department \| The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) — GitLab
 - [Simplifying Developer Testing Through SLATE](../entries/uber-simplifying-developer-testing-slate.md) — Uber
 - [How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem](../entries/spotify-golden-paths-fragmentation.md) — Spotify
 
@@ -264,7 +264,7 @@
 
 - [JaSST'24 Tokyo レポート](../entries/jasst-jasst24-tokyo-report.md) — JaSST
 - [Pocochaで実践するAgile Testing](../entries/dena-pococha-agile-testing.md) — DeNA
-- [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing & Engineering](../entries/line-test-automation-techniques-strategies.md) — LINE
+- [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing &amp; Engineering](../entries/line-test-automation-techniques-strategies.md) — LINE
 
 ## ai-agent (3)
 
@@ -292,7 +292,7 @@
 
 ## engineering-productivity (3)
 
-- [Flaky tests management and processes | The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) — GitLab
+- [Flaky tests management and processes \| The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) — GitLab
 - [GTAC 2016: Evolution of Business and Engineering Productivity](../entries/gtac-2016-evolution-of-engineering-productivity.md) — Google
 - [From QA to Engineering Productivity](../entries/google-from-qa-to-engineering-productivity.md) — Google
 
@@ -346,8 +346,8 @@
 
 ## quality-engineering (3)
 
-- [Infrastructure and Quality department | The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) — GitLab
-- [Software Engineer in Test Job Family | The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
+- [Infrastructure and Quality department \| The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) — GitLab
+- [Software Engineer in Test Job Family \| The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
 - [An inside look at software testing at GitLab](../entries/gitlab-inside-look-software-testing.md) — GitLab
 
 ## screenshot-testing (3)
@@ -552,8 +552,8 @@
 
 ## mttr (2)
 
-- [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing & Engineering](../entries/line-test-automation-techniques-strategies.md) — LINE
-- [Testing for Reliability | Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) — Google
+- [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing &amp; Engineering](../entries/line-test-automation-techniques-strategies.md) — LINE
+- [Testing for Reliability \| Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) — Google
 
 ## mutation-testing (2)
 
@@ -638,7 +638,7 @@
 ## slo (2)
 
 - [Observability Survey 2024](../entries/grafana-labs-observability-survey-2024.md) — Grafana Labs
-- [Example Error Budget Policy | Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) — Google
+- [Example Error Budget Policy \| Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) — Google
 
 ## specification (2)
 
@@ -647,8 +647,8 @@
 
 ## sre (2)
 
-- [Example Error Budget Policy | Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) — Google
-- [Testing for Reliability | Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) — Google
+- [Example Error Budget Policy \| Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) — Google
+- [Testing for Reliability \| Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) — Google
 
 ## statistical-testing (2)
 
@@ -667,7 +667,7 @@
 
 ## test-quarantine (2)
 
-- [Flaky tests management and processes | The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) — GitLab
+- [Flaky tests management and processes \| The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) — GitLab
 - [Flaky Tests at Google and How We Mitigate Them](../entries/google-flaky-tests-mitigation.md) — Google
 
 ## test-selection (2)
@@ -678,7 +678,7 @@
 ## test-stability (2)
 
 - [自動テストのガイドライン策定によるテスト改善への取り組み](../entries/cybozu-automated-test-guidelines.md) — Cybozu
-- [Flaky tests management and processes | The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) — GitLab
+- [Flaky tests management and processes \| The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) — GitLab
 
 ## a11y (1)
 
@@ -850,7 +850,7 @@
 
 ## canary-testing (1)
 
-- [Testing for Reliability | Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) — Google
+- [Testing for Reliability \| Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) — Google
 
 ## career (1)
 
@@ -858,7 +858,7 @@
 
 ## career-framework (1)
 
-- [Software Engineer in Test Job Family | The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
+- [Software Engineer in Test Job Family \| The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
 
 ## certification-program (1)
 
@@ -1054,7 +1054,7 @@
 
 ## error-budget (1)
 
-- [Example Error Budget Policy | Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) — Google
+- [Example Error Budget Policy \| Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) — Google
 
 ## espresso (1)
 
@@ -1222,7 +1222,7 @@
 
 ## job-family (1)
 
-- [Software Engineer in Test Job Family | The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
+- [Software Engineer in Test Job Family \| The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
 
 ## k6 (1)
 
@@ -1398,7 +1398,7 @@
 
 ## org-structure (1)
 
-- [Infrastructure and Quality department | The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) — GitLab
+- [Infrastructure and Quality department \| The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) — GitLab
 
 ## oss (1)
 
@@ -1434,7 +1434,7 @@
 
 ## performance-indicators (1)
 
-- [Infrastructure and Quality department | The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) — GitLab
+- [Infrastructure and Quality department \| The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) — GitLab
 
 ## performance-regression (1)
 
@@ -1450,11 +1450,11 @@
 
 ## pipeline-reliability (1)
 
-- [Flaky tests management and processes | The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) — GitLab
+- [Flaky tests management and processes \| The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) — GitLab
 
 ## pipeline-stability (1)
 
-- [Infrastructure and Quality department | The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) — GitLab
+- [Infrastructure and Quality department \| The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) — GitLab
 
 ## placebo-execution (1)
 
@@ -1478,7 +1478,7 @@
 
 ## postmortem (1)
 
-- [Example Error Budget Policy | Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) — Google
+- [Example Error Budget Policy \| Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) — Google
 
 ## prd (1)
 
@@ -1554,7 +1554,7 @@
 
 ## qa-strategy (1)
 
-- [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing & Engineering](../entries/line-test-automation-techniques-strategies.md) — LINE
+- [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing &amp; Engineering](../entries/line-test-automation-techniques-strategies.md) — LINE
 
 ## qa-transformation (1)
 
@@ -1594,11 +1594,11 @@
 
 ## release-policy (1)
 
-- [Example Error Budget Policy | Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) — Google
+- [Example Error Budget Policy \| Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) — Google
 
 ## reliability-testing (1)
 
-- [Testing for Reliability | Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) — Google
+- [Testing for Reliability \| Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) — Google
 
 ## remote-execution (1)
 
@@ -1626,7 +1626,7 @@
 
 ## ruby (1)
 
-- [Software Engineer in Test Job Family | The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
+- [Software Engineer in Test Job Family \| The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
 
 ## sandbox-testing (1)
 
@@ -1666,7 +1666,7 @@
 
 ## set (1)
 
-- [Software Engineer in Test Job Family | The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
+- [Software Engineer in Test Job Family \| The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) — GitLab
 
 ## seti (1)
 

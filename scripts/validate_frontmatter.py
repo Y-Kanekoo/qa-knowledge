@@ -10,9 +10,11 @@ from pathlib import Path
 import frontmatter
 
 try:
-    from scripts._url import normalize_url
+    from scripts._safe_logging import redact_credentials
+    from scripts._url import is_safe_http_url, normalize_url
 except ImportError:
-    from _url import normalize_url
+    from _safe_logging import redact_credentials
+    from _url import is_safe_http_url, normalize_url
 
 logger = logging.getLogger(__name__)
 
@@ -49,7 +51,7 @@ ALLOWED_QA_DOMAINS: set[str] = {
 ALLOWED_LANGUAGES: set[str] = {"en", "ja"}
 
 # ケバブケースの正規表現（小文字英数字とハイフンのみ）
-KEBAB_CASE_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+KEBAB_CASE_RE = re.compile(r"\A[a-z0-9]+(-[a-z0-9]+)*\Z")
 
 
 def validate_file(filepath: Path, *, draft: bool = False) -> list[str]:
@@ -95,7 +97,15 @@ def validate_metadata(metadata: dict, *, draft: bool = False) -> list[str]:
     elif not isinstance(url, str) or not url.strip():
         errors.append("'url' は空でない文字列である必要があります")
     elif not url.startswith("https://"):
-        errors.append(f"'url' は https:// で始まる必要があります: {url}")
+        errors.append(f"'url' は https:// で始まる必要があります: {redact_credentials(url)}")
+    elif not is_safe_http_url(url, require_https=True):
+        errors.append("'url' に不正なホスト・認証情報・使用できない文字が含まれています")
+
+    # video_url / slide_url: string（任意。記入する場合は https:// で始まる）
+    for field in ("video_url", "slide_url"):
+        optional_url = metadata.get(field)
+        if optional_url not in (None, "") and not is_safe_http_url(optional_url, require_https=True):
+            errors.append(f"'{field}' は https:// で始まる有効な URL である必要があります")
 
     # published_at: date（ISO 8601形式 YYYY-MM-DD）
     published_at = metadata.get("published_at")
@@ -176,7 +186,7 @@ def validate_metadata(metadata: dict, *, draft: bool = False) -> list[str]:
 
 def _is_valid_date(value: str) -> bool:
     """文字列が YYYY-MM-DD 形式の有効な日付かどうかを判定する。"""
-    if not re.match(r"^\d{4}-\d{2}-\d{2}$", value):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value, re.ASCII):
         return False
     try:
         year, month, day = value.split("-")
@@ -247,8 +257,8 @@ def main() -> int:
                 logger.error("ファイルが見つかりません: %s", arg)
                 return 1
             target_files.append(filepath)
-        # 重複URLチェック用に全エントリファイルも取得
-        all_files = find_entry_files(entries_dir)
+        # 重複URLチェックは、entries/ 外のファイルを指定した場合も全エントリと照合する
+        all_files = sorted(set(find_entry_files(entries_dir)) | set(target_files))
     else:
         # 全エントリを検証
         target_files = find_entry_files(entries_dir)
@@ -275,7 +285,7 @@ def main() -> int:
 
     # エラー出力
     for filepath, errors in file_errors.items():
-        relative_path = filepath.relative_to(project_root)
+        relative_path = filepath.relative_to(project_root) if filepath.is_relative_to(project_root) else filepath
         for error in errors:
             logger.error("%s: %s", relative_path, error)
         has_errors = True

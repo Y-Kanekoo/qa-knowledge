@@ -78,9 +78,9 @@
 | タイトル | QA領域 | 公開日 | 種別 |
 |---------|--------|--------|------|
 | [Inside look: How GitLab's Test Platform team validates AI features](../entries/gitlab-test-platform-validates-ai-features.md) | ai-testing, test-strategy, quality-metrics | 2024-06-03 | テックブログ |
-| [Flaky tests management and processes | The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) | reliability, ci-cd, quality-metrics | 2024-01-01 | ハンドブック |
-| [Infrastructure and Quality department | The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) | org-design, quality-metrics | 2024-01-01 | ハンドブック |
-| [Software Engineer in Test Job Family | The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) | org-design, test-automation | 2024-01-01 | ハンドブック |
+| [Flaky tests management and processes \| The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) | reliability, ci-cd, quality-metrics | 2024-01-01 | ハンドブック |
+| [Infrastructure and Quality department \| The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) | org-design, quality-metrics | 2024-01-01 | ハンドブック |
+| [Software Engineer in Test Job Family \| The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) | org-design, test-automation | 2024-01-01 | ハンドブック |
 | [The GitLab guide to modern software testing](../entries/gitlab-guide-to-modern-software-testing.md) | test-strategy, test-automation, quality-metrics | 2022-08-18 | テックブログ |
 | [An inside look at software testing at GitLab](../entries/gitlab-inside-look-software-testing.md) | test-strategy, test-automation, reliability | 2019-08-30 | テックブログ |
 
@@ -93,11 +93,11 @@
 | [Leveling Up Fuzzing: Finding more vulnerabilities with AI](../entries/google-leveling-up-fuzzing-finding-more-vulnerabilities-with-ai.md) | security-test, ai-testing, test-automation | 2024-11-20 | テックブログ |
 | [Scaling security with AI:  from detection to solution](../entries/google-scaling-security-with-ai-from-detection-to-solution.md) | security-test, ai-testing, test-automation | 2024-01-31 | テックブログ |
 | [Mutation Testing](../entries/google-mutation-testing.md) | test-automation, test-strategy | 2021-04-12 | テックブログ |
-| [Example Error Budget Policy | Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) | reliability, quality-metrics | 2018-08-01 | 書籍 |
+| [Example Error Budget Policy \| Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) | reliability, quality-metrics | 2018-08-01 | 書籍 |
 | [GTAC 2016: Evolution of Business and Engineering Productivity](../entries/gtac-2016-evolution-of-engineering-productivity.md) | org-design, test-strategy | 2016-11-15 | カンファレンス発表 |
 | [GTAC 2016: How Flaky Tests in Continuous Integration - Current Practice at Google and Future Directions](../entries/gtac-2016-flaky-tests-at-google.md) | test-automation, ci-cd | 2016-11-15 | カンファレンス発表 |
 | [Flaky Tests at Google and How We Mitigate Them](../entries/google-flaky-tests-mitigation.md) | test-automation, ci-cd | 2016-05-27 | テックブログ |
-| [Testing for Reliability | Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) | reliability, test-strategy | 2016-04-01 | 書籍 |
+| [Testing for Reliability \| Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) | reliability, test-strategy | 2016-04-01 | 書籍 |
 | [From QA to Engineering Productivity](../entries/google-from-qa-to-engineering-productivity.md) | org-design | 2016-03-22 | テックブログ |
 | [Test Sizes](../entries/google-test-sizes.md) | test-strategy, test-automation | 2010-12-13 | テックブログ |
 
@@ -142,7 +142,7 @@
 
 | タイトル | QA領域 | 公開日 | 種別 |
 |---------|--------|--------|------|
-| [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing & Engineering](../entries/line-test-automation-techniques-strategies.md) | test-automation | 2018-07-08 | テックブログ |
+| [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing &amp; Engineering](../entries/line-test-automation-techniques-strategies.md) | test-automation | 2018-07-08 | テックブログ |
 
 ## LY Corporation
 
@@ -280,8 +280,8 @@
 
 | タイトル | QA領域 | 公開日 | 種別 |
 |---------|--------|--------|------|
-| [The Practical Test Pyramid](../entries/thoughtworks-practical-test-pyramid.md) | test-strategy, test-automation, ci-cd | 2018-02-26 | article |
-| [Testing Strategies in a Microservice Architecture](../entries/thoughtworks-testing-strategies-microservice-architecture.md) | test-strategy, test-automation, ci-cd | 2014-11-18 | article |
+| [The Practical Test Pyramid](../entries/thoughtworks-practical-test-pyramid.md) | test-strategy, test-automation, ci-cd | 2018-02-26 | 技術記事 |
+| [Testing Strategies in a Microservice Architecture](../entries/thoughtworks-testing-strategies-microservice-architecture.md) | test-strategy, test-automation, ci-cd | 2014-11-18 | 技術記事 |
 
 ## Tim Deschryver
 

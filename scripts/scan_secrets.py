@@ -15,8 +15,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-DISCORD = r"https://(?:ptb\.|canary\.)?discord(?:app)?\.com"
-SLACK_HOOK = r"https://hooks\.slack\.com/services/"
+DISCORD = r"https?://(?:ptb\.|canary\.)?discord(?:app)?\.com"
+SLACK_HOOK = r"https?://hooks\.slack\.com/services/"
 PATTERNS = {
     "秘密鍵": re.compile(
         r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----",
@@ -31,7 +31,7 @@ PATTERNS = {
     ),
     "Google API キー": re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
     "Discord Webhook URL": re.compile(
-        DISCORD + r"/api/webhooks/\d+/[A-Za-z0-9_-]{20,}",
+        DISCORD + r"/api(?:/v\d+)?/webhooks/\d+/[A-Za-z0-9_-]{20,}",
     ),
     "Slack Webhook URL": re.compile(SLACK_HOOK + r"[A-Za-z0-9/]{20,}"),
     "認証情報付き URL": re.compile(
@@ -74,7 +74,7 @@ def candidate_files(root: Path) -> list[Path]:
         names = []
         for path in root.rglob("*"):
             relative = path.relative_to(root)
-            if path.is_file() and not ignored & set(relative.parts):
+            if path.is_file() and not path.is_symlink() and not ignored & set(relative.parts):
                 names.append(relative.as_posix())
     files = []
     for name in sorted(names):
@@ -86,6 +86,9 @@ def candidate_files(root: Path) -> list[Path]:
 def scan(root: Path) -> list[tuple[str, int, str]]:
     findings = []
     for path in candidate_files(root):
+        # リンク先はリポジトリ外の可能性がある。Git が保存するのもリンク先のパスだけ。
+        if path.is_symlink():
+            continue
         try:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):

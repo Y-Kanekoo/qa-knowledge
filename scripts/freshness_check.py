@@ -9,6 +9,11 @@ import sys
 
 import frontmatter
 
+try:
+    from scripts._markdown import escape_markdown_cell
+except ImportError:
+    from _markdown import escape_markdown_cell
+
 logger = logging.getLogger(__name__)
 
 
@@ -121,9 +126,8 @@ def format_table(rows: list[dict[str, object]]) -> str:
         "| --- | --- | --- | --- | --- |",
     ]
     for row in rows:
-        title = str(row["title"]).replace("|", "\\|")
-        company = str(row["company"]).replace("|", "\\|")
-        lines.append(f"| {row['filename']} | {title} | {company} | {row['published_at']} | {row['elapsed_years']} |")
+        cells = (row["filename"], row["title"], row["company"], row["published_at"], row["elapsed_years"])
+        lines.append(f"| {' | '.join(escape_markdown_cell(cell) for cell in cells)} |")
     return "\n".join(lines)
 
 
