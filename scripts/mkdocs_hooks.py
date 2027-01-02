@@ -24,6 +24,18 @@ def on_pre_build(config):
     subprocess.run([sys.executable, str(script)], check=True)
 
 
+def on_page_markdown(markdown: str, *, page: Page, **kwargs: object) -> str:
+    """記事の題名を HTML エスケープする。
+
+    Material は題名を <h1>・<title>・ナビゲーションへエスケープせずに出力するため、
+    テンプレートへ渡る前の meta で処理する。
+    """
+    title = page.meta.get("title")
+    if Path(page.file.src_uri).parent == Path("entries") and isinstance(title, str):
+        page.meta["title"] = escape(title, quote=False)
+    return markdown
+
+
 def on_page_content(html: str, *, page: Page, **kwargs: object) -> str:
     """記事本文の末尾に frontmatter の元記事リンクを追加する。"""
     if Path(page.file.src_uri).parent != Path("entries"):

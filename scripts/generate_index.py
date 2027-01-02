@@ -17,13 +17,15 @@ import sys
 from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
-from typing import TypedDict
+from typing import Literal, TypedDict
 
 import frontmatter
 
 try:
+    from scripts._markdown import escape_markdown_cell, escape_markdown_link_text
     from scripts.validate_frontmatter import check_duplicate_urls, find_entry_files, validate_file
 except ImportError:
+    from _markdown import escape_markdown_cell, escape_markdown_link_text
     from validate_frontmatter import check_duplicate_urls, find_entry_files, validate_file
 
 logger = logging.getLogger(__name__)
@@ -49,6 +51,7 @@ INDEX_AUTO_COMMENT = "<!-- このファイルは generate_index.py によって�
 # content_type の日本語表示名
 CONTENT_TYPE_LABELS: dict[str, str] = {
     "blog": "テックブログ",
+    "article": "技術記事",
     "conference_talk": "カンファレンス発表",
     "slide_deck": "スライド",
     "oss_config": "OSS設定例",
@@ -109,6 +112,16 @@ def _root_link(filename: str) -> str:
     return f"entries/{filename}"
 
 
+def _escape_list(values: list[str]) -> str:
+    """一覧を表のセル向けにエスケープし、カンマ区切りにする。"""
+    return ", ".join(escape_markdown_cell(value) for value in values)
+
+
+def _newest_first(entries: list[EntryMeta], date_field: Literal["published_at", "added_at"]) -> list[EntryMeta]:
+    """日付の降順に並べる。同じ日付はファイル名の昇順にし、入力順に左右されないようにする。"""
+    return sorted(sorted(entries, key=lambda e: e["filename"]), key=lambda e: e[date_field], reverse=True)
+
+
 # ---------- エントリ読み込み ----------
 
 
@@ -121,7 +134,8 @@ def load_entries() -> list[EntryMeta]:
 
     files = find_entry_files(ENTRIES_DIR)
     errors = {str(path): problems for path in files if (problems := validate_file(path))}
-    errors.update({str(path): problems for path, problems in check_duplicate_urls(files).items()})
+    for path, problems in check_duplicate_urls(files).items():
+        errors.setdefault(str(path), []).extend(problems)
     if errors:
         raise ValueError(f"公開記事の検証に失敗しました（インデックスは更新しません）: {errors}")
 
@@ -173,15 +187,15 @@ def generate_by_company(entries: list[EntryMeta]) -> str:
     # 会社名でソート
     for company in sorted(by_company.keys()):
         group = by_company[company]
-        lines.append(f"## {company}")
+        lines.append(f"## {escape_markdown_cell(company)}")
         lines.append("")
         lines.append("| タイトル | QA領域 | 公開日 | 種別 |")
         lines.append("|---------|--------|--------|------|")
-        for entry in sorted(group, key=lambda e: e["published_at"], reverse=True):
-            title_link = f"[{entry['title']}]({_index_link(entry['filename'])})"
-            domains = ", ".join(entry["qa_domains"])
+        for entry in _newest_first(group, "published_at"):
+            title_link = f"[{escape_markdown_link_text(entry['title'])}]({_index_link(entry['filename'])})"
+            domains = _escape_list(entry["qa_domains"])
             published = entry["published_at"]
-            content_type = _content_type_label(entry["content_type"])
+            content_type = escape_markdown_cell(_content_type_label(entry["content_type"]))
             lines.append(f"| {title_link} | {domains} | {published} | {content_type} |")
         lines.append("")
 
@@ -214,13 +228,13 @@ def generate_by_domain(entries: list[EntryMeta]) -> str:
     # 領域名でソート
     for domain in sorted(by_domain.keys()):
         group = by_domain[domain]
-        lines.append(f"## {domain}")
+        lines.append(f"## {escape_markdown_cell(domain)}")
         lines.append("")
         lines.append("| タイトル | 会社 | 公開日 |")
         lines.append("|---------|------|--------|")
-        for entry in sorted(group, key=lambda e: e["published_at"], reverse=True):
-            title_link = f"[{entry['title']}]({_index_link(entry['filename'])})"
-            lines.append(f"| {title_link} | {entry['company']} | {entry['published_at']} |")
+        for entry in _newest_first(group, "published_at"):
+            title_link = f"[{escape_markdown_link_text(entry['title'])}]({_index_link(entry['filename'])})"
+            lines.append(f"| {title_link} | {escape_markdown_cell(entry['company'])} | {entry['published_at']} |")
         lines.append("")
 
     return "\n".join(lines) + "\n"
@@ -254,11 +268,11 @@ def generate_by_tag(entries: list[EntryMeta]) -> str:
 
     for tag in sorted_tags:
         group = by_tag[tag]
-        lines.append(f"## {tag} ({len(group)})")
+        lines.append(f"## {escape_markdown_cell(tag)} ({len(group)})")
         lines.append("")
-        for entry in sorted(group, key=lambda e: e["published_at"], reverse=True):
-            title_link = f"[{entry['title']}]({_index_link(entry['filename'])})"
-            lines.append(f"- {title_link} — {entry['company']}")
+        for entry in _newest_first(group, "published_at"):
+            title_link = f"[{escape_markdown_link_text(entry['title'])}]({_index_link(entry['filename'])})"
+            lines.append(f"- {title_link} — {escape_markdown_cell(entry['company'])}")
         lines.append("")
 
     return "\n".join(lines) + "\n"
@@ -278,14 +292,15 @@ def generate_by_date(entries: list[EntryMeta]) -> str:
         return "\n".join(lines) + "\n"
 
     # added_at の降順でソート
-    sorted_entries = sorted(entries, key=lambda e: e["added_at"], reverse=True)
+    sorted_entries = _newest_first(entries, "added_at")
 
     lines.append("| 追加日 | タイトル | 会社 | QA領域 |")
     lines.append("|--------|---------|------|--------|")
     for entry in sorted_entries:
-        title_link = f"[{entry['title']}]({_index_link(entry['filename'])})"
-        domains = ", ".join(entry["qa_domains"])
-        lines.append(f"| {entry['added_at']} | {title_link} | {entry['company']} | {domains} |")
+        title_link = f"[{escape_markdown_link_text(entry['title'])}]({_index_link(entry['filename'])})"
+        company = escape_markdown_cell(entry["company"])
+        domains = _escape_list(entry["qa_domains"])
+        lines.append(f"| {entry['added_at']} | {title_link} | {company} | {domains} |")
     lines.append("")
 
     return "\n".join(lines) + "\n"
@@ -327,13 +342,14 @@ def generate_index_md(entries: list[EntryMeta]) -> str:
         lines.append("（エントリ追加後に自動更新されます）")
     else:
         # added_at の降順でソートし、上位N件を表示
-        recent = sorted(entries, key=lambda e: e["added_at"], reverse=True)[:RECENT_ENTRIES_LIMIT]
+        recent = _newest_first(entries, "added_at")[:RECENT_ENTRIES_LIMIT]
         lines.append("| 追加日 | タイトル | 会社 | QA領域 |")
         lines.append("|--------|---------|------|--------|")
         for entry in recent:
-            title_link = f"[{entry['title']}]({_root_link(entry['filename'])})"
-            domains = ", ".join(entry["qa_domains"])
-            lines.append(f"| {entry['added_at']} | {title_link} | {entry['company']} | {domains} |")
+            title_link = f"[{escape_markdown_link_text(entry['title'])}]({_root_link(entry['filename'])})"
+            company = escape_markdown_cell(entry["company"])
+            domains = _escape_list(entry["qa_domains"])
+            lines.append(f"| {entry['added_at']} | {title_link} | {company} | {domains} |")
 
     lines.extend(
         [

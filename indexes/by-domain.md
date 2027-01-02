@@ -34,7 +34,7 @@
 | [E2Eテスト分析基盤としてReportPortalを導入しました](../entries/freee-reportportal-e2e-test-analysis.md) | freee | 2024-12-07 |
 | [Announcing the 2024 DORA Report](../entries/google-cloud-announcing-the-2024-dora-report.md) | Google Cloud | 2024-10-01 |
 | [Shifting E2E Testing Left at Uber](../entries/uber-shifting-e2e-testing-left.md) | Uber | 2024-08-22 |
-| [Flaky tests management and processes | The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) | GitLab | 2024-01-01 |
+| [Flaky tests management and processes \| The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) | GitLab | 2024-01-01 |
 | [Closing the Visual Testing Gap on Android with Screenshot Tests](../entries/mercari-closing-visual-testing-gap-android-screenshot.md) | Mercari | 2023-12-16 |
 | [Honeycomb + Tracetest: Observability-Driven Development](../entries/honeycomb-observability-driven-development.md) | Honeycomb | 2023-08-24 |
 | [Simplifying Developer Testing Through SLATE](../entries/uber-simplifying-developer-testing-slate.md) | Uber | 2022-10-20 |
@@ -100,8 +100,8 @@
 | [リレーブログ企画：自動テストをQAが実装可能にする取り組み「QAムキムキ化」](../entries/cybozu-qa-mukimuki-automation.md) | Cybozu | 2024-06-28 |
 | [リレーブログ企画：サイボウズ QAエンジニアの取り組み紹介](../entries/cybozu-qa-engineer-relay-blog.md) | Cybozu | 2024-06-11 |
 | [JaSST'24 Tokyo レポート](../entries/jasst-jasst24-tokyo-report.md) | JaSST | 2024-03-01 |
-| [Infrastructure and Quality department | The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) | GitLab | 2024-01-01 |
-| [Software Engineer in Test Job Family | The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) | GitLab | 2024-01-01 |
+| [Infrastructure and Quality department \| The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) | GitLab | 2024-01-01 |
+| [Software Engineer in Test Job Family \| The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) | GitLab | 2024-01-01 |
 | [スクラムマスターを兼任して見えてきた、シフトレフトのための立ち回りとやってきたQAの活動](../entries/freee-shift-left-scrum-master-qa.md) | freee | 2023-12-07 |
 | [SeleniumConf 2023: What Exactly Do You Do in Test Automation?](../entries/seleniumconf-2023-what-do-you-do-in-test-automation.md) | Ministry of Testing | 2023-03-29 |
 | [「受身から攻めのQA」に至るまでの道のり](../entries/dena-road-to-aggressive-qa.md) | DeNA | 2022-05-31 |
@@ -136,8 +136,8 @@
 | [テストアーキテクチャの実践](../entries/freee-test-architecture-practice.md) | freee | 2024-12-23 |
 | [Announcing the 2024 DORA Report](../entries/google-cloud-announcing-the-2024-dora-report.md) | Google Cloud | 2024-10-01 |
 | [Inside look: How GitLab's Test Platform team validates AI features](../entries/gitlab-test-platform-validates-ai-features.md) | GitLab | 2024-06-03 |
-| [Flaky tests management and processes | The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) | GitLab | 2024-01-01 |
-| [Infrastructure and Quality department | The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) | GitLab | 2024-01-01 |
+| [Flaky tests management and processes \| The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) | GitLab | 2024-01-01 |
+| [Infrastructure and Quality department \| The GitLab Handbook](../entries/gitlab-infrastructure-quality-handbook.md) | GitLab | 2024-01-01 |
 | [Observability Survey 2024](../entries/grafana-labs-observability-survey-2024.md) | Grafana Labs | 2024-01-01 |
 | [Data Quality Automation at Twitter](../entries/twitter-data-quality-automation.md) | Twitter | 2022-09-15 |
 | [The GitLab guide to modern software testing](../entries/gitlab-guide-to-modern-software-testing.md) | GitLab | 2022-08-18 |
@@ -146,7 +146,7 @@
 | [Fixing Performance Regressions Before They Happen](../entries/netflix-fixing-performance-regressions.md) | Netflix | 2022-01-24 |
 | [Predictive Test Selection: A More Efficient Way to Ensure Reliability of Code Changes](../entries/meta-predictive-test-selection.md) | Meta | 2018-11-21 |
 | [「品質」の基準とは？](../entries/zozo-quality-standard-definition.md) | ZOZO | 2018-09-18 |
-| [Example Error Budget Policy | Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) | Google | 2018-08-01 |
+| [Example Error Budget Policy \| Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) | Google | 2018-08-01 |
 | [TC4D: Data Quality By Engineers, For Engineers](../entries/spotify-tc4d-data-quality-by-engineers.md) | Spotify | 2017-10-17 |
 
 ## reliability
@@ -159,7 +159,7 @@
 | [Title Launch Observability at Netflix Scale](../entries/netflix-title-launch-observability-at-scale.md) | Netflix | 2025-03-05 |
 | [Shadow Testing - Engineering Fundamentals Playbook](../entries/microsoft-shadow-testing-playbook.md) | Microsoft | 2024-09-17 |
 | [Shifting E2E Testing Left at Uber](../entries/uber-shifting-e2e-testing-left.md) | Uber | 2024-08-22 |
-| [Flaky tests management and processes | The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) | GitLab | 2024-01-01 |
+| [Flaky tests management and processes \| The GitLab Handbook](../entries/gitlab-flaky-tests-management.md) | GitLab | 2024-01-01 |
 | [Observability Survey 2024](../entries/grafana-labs-observability-survey-2024.md) | Grafana Labs | 2024-01-01 |
 | [Load Testing for 2022 Wrapped](../entries/spotify-load-testing-2022-wrapped.md) | Spotify | 2023-03-31 |
 | [JaSST'23 Tokyo 基調講演: Chaos Engineering to Continuous Verification](../entries/jasst-jasst23-tokyo-chaos-engineering-keynote.md) | Verica | 2023-03-09 |
@@ -179,10 +179,10 @@
 | [Using load shedding to avoid overload](../entries/amazon-using-load-shedding-to-avoid-overload.md) | Amazon | 2019-09-01 |
 | [An inside look at software testing at GitLab](../entries/gitlab-inside-look-software-testing.md) | GitLab | 2019-08-30 |
 | [Predictive Test Selection: A More Efficient Way to Ensure Reliability of Code Changes](../entries/meta-predictive-test-selection.md) | Meta | 2018-11-21 |
-| [Example Error Budget Policy | Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) | Google | 2018-08-01 |
+| [Example Error Budget Policy \| Google SRE Workbook Appendix B](../entries/google-sre-workbook-error-budget-policy.md) | Google | 2018-08-01 |
 | [Automated Canary Analysis at Netflix with Kayenta](../entries/netflix-kayenta-automated-canary-analysis.md) | Netflix | 2018-05-29 |
 | [Chaos Monkey - Resiliency Tool That Helps Applications Tolerate Random Instance Failures](../entries/netflix-chaosmonkey.md) | Netflix | 2016-10-01 |
-| [Testing for Reliability | Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) | Google | 2016-04-01 |
+| [Testing for Reliability \| Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) | Google | 2016-04-01 |
 | [FIT: Failure Injection Testing](../entries/netflix-fit-failure-injection-testing.md) | Netflix | 2014-10-29 |
 
 ## security-test
@@ -242,7 +242,7 @@
 | [Automated Unit Test Improvement using Large Language Models at Meta](../entries/meta-automated-unit-test-improvement-llm.md) | Meta | 2024-02-14 |
 | [Scaling security with AI:  from detection to solution](../entries/google-scaling-security-with-ai-from-detection-to-solution.md) | Google | 2024-01-31 |
 | [E2Eテストを Playwright で作り直して開発プロセスに組み込む話](../entries/smarthr-e2e-test-playwright-migration.md) | SmartHR | 2024-01-17 |
-| [Software Engineer in Test Job Family | The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) | GitLab | 2024-01-01 |
+| [Software Engineer in Test Job Family \| The GitLab Handbook](../entries/gitlab-software-engineer-in-test-job-family.md) | GitLab | 2024-01-01 |
 | [Closing the Visual Testing Gap on Android with Screenshot Tests](../entries/mercari-closing-visual-testing-gap-android-screenshot.md) | Mercari | 2023-12-16 |
 | [Honeycomb + Tracetest: Observability-Driven Development](../entries/honeycomb-observability-driven-development.md) | Honeycomb | 2023-08-24 |
 | [SeleniumConf 2023: Managing the Test Data Nightmare](../entries/seleniumconf-2023-managing-test-data-nightmare.md) | Automation Panda | 2023-03-29 |
@@ -272,7 +272,7 @@
 | [In Praise of Property-Based Testing](../entries/increment-property-based-testing.md) | Increment | 2019-08-23 |
 | [毎週リリースを実現するテスト活動](../entries/cookpad-weekly-release-testing.md) | Cookpad | 2018-12-12 |
 | [Predictive Test Selection: A More Efficient Way to Ensure Reliability of Code Changes](../entries/meta-predictive-test-selection.md) | Meta | 2018-11-21 |
-| [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing & Engineering](../entries/line-test-automation-techniques-strategies.md) | LINE | 2018-07-08 |
+| [テスト自動化の理論と技術と戦略：LINE Developer Meetup Tokyo #39 - Testing &amp; Engineering](../entries/line-test-automation-techniques-strategies.md) | LINE | 2018-07-08 |
 | [The Practical Test Pyramid](../entries/thoughtworks-practical-test-pyramid.md) | ThoughtWorks | 2018-02-26 |
 | [GTAC 2016: Scale vs Value - Test Automation at the BBC](../entries/gtac-2016-scale-vs-value-test-automation-bbc.md) | BBC | 2016-11-16 |
 | [GTAC 2016: How Flaky Tests in Continuous Integration - Current Practice at Google and Future Directions](../entries/gtac-2016-flaky-tests-at-google.md) | Google | 2016-11-15 |
@@ -339,7 +339,7 @@
 | [GTAC 2016: Scale vs Value - Test Automation at the BBC](../entries/gtac-2016-scale-vs-value-test-automation-bbc.md) | BBC | 2016-11-16 |
 | [GTAC 2016: Evolution of Business and Engineering Productivity](../entries/gtac-2016-evolution-of-engineering-productivity.md) | Google | 2016-11-15 |
 | [Automated Testing on Devices](../entries/netflix-automated-testing-on-devices.md) | Netflix | 2016-08-01 |
-| [Testing for Reliability | Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) | Google | 2016-04-01 |
+| [Testing for Reliability \| Google SRE Book Chapter 17](../entries/google-sre-book-testing-reliability.md) | Google | 2016-04-01 |
 | [テストを使いサービス開発を駆動していくために取り組んでいること](../entries/cookpad-test-driven-service-development.md) | Cookpad | 2016-03-02 |
 | [Testing Strategies in a Microservice Architecture](../entries/thoughtworks-testing-strategies-microservice-architecture.md) | ThoughtWorks | 2014-11-18 |
 | [FIT: Failure Injection Testing](../entries/netflix-fit-failure-injection-testing.md) | Netflix | 2014-10-29 |

@@ -15,7 +15,8 @@ def main(root: Path | None = None) -> int:
     drafts = find_entry_files(root / "drafts")
     errors = {path: problems for path in drafts if (problems := validate_file(path, draft=True))}
     # 下書き同士と公開記事との重複も検出する。
-    errors.update(check_duplicate_urls(drafts + find_entry_files(root / "entries")))
+    for path, problems in check_duplicate_urls(drafts + find_entry_files(root / "entries")).items():
+        errors.setdefault(path, []).extend(problems)
     for path, problems in errors.items():
         for problem in problems:
             print(f"[ERROR] {path.relative_to(root)}: {problem}")
