@@ -4,15 +4,20 @@ on: workflow_dispatch
 jobs:
   quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: 依存パッケージのインストール
-        run: pip install -r requirements.txt pytest-cov
+        run: pip install -r requirements.txt pytest-cov==7.0.0
       - name: Ruff によるコード品質チェック
         run: ruff check .
       - name: Pytest によるテスト実行

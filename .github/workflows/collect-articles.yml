@@ -12,12 +12,14 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
+    timeout-minutes: 20  # 20フィード × 最長30秒 = 10分に、準備と後続処理の時間を加えた上限
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
     permissions:
       contents: write
       pull-requests: write
     steps:
+      # 「既存収集PRの下書きを保持」の git fetch で使うため、認証情報を残す。
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:

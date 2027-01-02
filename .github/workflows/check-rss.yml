@@ -8,17 +8,21 @@ on:
 jobs:
   check-rss:
     runs-on: ubuntu-latest
+    timeout-minutes: 20  # 20フィード × 最長30秒 = 10分に、準備と後続処理の時間を加えた上限
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
     permissions:
+      contents: read
       issues: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: 依存パッケージのインストール
-        run: pip install feedparser pyyaml python-frontmatter requests
+        run: pip install -r requirements.txt
       - name: RSSフィードの巡回
         id: rss
         env:

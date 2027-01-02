@@ -8,6 +8,7 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       issues: write
@@ -15,19 +16,27 @@ jobs:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: 依存パッケージのインストール
-        run: pip install python-frontmatter pyyaml
+        run: pip install -r requirements.txt
       - name: フロントマター検証を実行
         run: python scripts/validate_frontmatter.py
       - name: 失敗時にIssueで通知
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WORKFLOW_NAME: ${{ github.workflow }}
+          REF_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          # ブランチ名には $(...) も使えるため、式は run に展開せず環境変数で受け取る。
+          body=$(printf 'ブランチ: %s\nコミット: %s\n実行: %s' "$REF_NAME" "$COMMIT_SHA" "$RUN_URL")
           gh issue create \
-            --title "[CI失敗] ${{ github.workflow }}" \
-            --body "ブランチ: ${{ github.ref_name }}\nコミット: ${{ github.sha }}\n実行: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --title "[CI失敗] $WORKFLOW_NAME" \
+            --body "$body" \
             --label "ci-failure"

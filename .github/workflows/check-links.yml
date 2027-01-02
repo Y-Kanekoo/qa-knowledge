@@ -8,21 +8,30 @@ on:
 jobs:
   check-links:
     runs-on: ubuntu-latest
+    # 準備1.5分 + 23巡（111件 / 5並列）× 1件の最長。
+    # 1件45秒の上限がある場合は約19分、ない場合は83秒（(接続10秒 + 応答10秒) × 4回 + 待機3秒）で約33分。
+    timeout-minutes: 40
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
     permissions:
+      contents: read
       issues: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: 依存パッケージのインストール
-        run: pip install python-frontmatter pyyaml requests
+        run: pip install -r requirements.txt
       - name: リンク切れチェックを実行
         id: check
         run: |
-          python scripts/check_links.py --github-output > broken_links.txt 2>&1 || true
+          # 標準エラーの進捗ログを混ぜると、リンク切れが0件でもIssueが作られる。
+          status=0
+          python scripts/check_links.py --github-output > broken_links.txt || status=$?
+          echo "exit_code=$status" >> "$GITHUB_OUTPUT"
           if [ -s broken_links.txt ]; then
             echo "has_broken_links=true" >> "$GITHUB_OUTPUT"
           else
@@ -35,3 +44,7 @@ jobs:
           title: "[broken-link] リンク切れが検出されました"
           content-filepath: broken_links.txt
           labels: broken-link
+      - name: チェック自体の異常終了を確認
+        # リンク切れの検出時も終了コードは1になるため、報告がない場合だけ失敗にする。
+        if: steps.check.outputs.exit_code != '0' && steps.check.outputs.has_broken_links != 'true'
+        run: exit 1
